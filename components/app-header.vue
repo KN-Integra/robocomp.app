@@ -97,7 +97,7 @@ const links: { name: string; link: string; external?: boolean }[] = [
   { name: 'Regulaminy', link: '/blog/regulations' },
   // { name: 'Wyniki', link: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
   // TODO: finish registration system
-  { name: 'Rejestracja', link: '/registration' },
+  // { name: 'Rejestracja', link: '/registration' },
   { name: 'Lokalizacja', link: '/blog/location' },
   // { name: 'Głosowanie', link: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
   { name: 'Kontakt', link: '/blog/contact' },
