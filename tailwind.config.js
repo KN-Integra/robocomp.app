@@ -16,7 +16,21 @@ module.exports = {
   ],
   darkMode: ['class', '[class="dark-mode"]'],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        robocomp: {
+          'blue': '#00ACDC',
+          'red': '#EE3F36',
+          'black': '#000000',
+          'dark-1': '#121315',
+          'dark-2': '#1C1D22',
+          'dark-3': '#313236',
+          'white': '#FFFFFF',
+          'light-1': '#EDEDED',
+          'light-2': '#D9D9D9'
+        }
+      }
+    },
     fontFamily: {
       display: '"Red Hat Display", sans-serif'
     },
