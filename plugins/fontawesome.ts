@@ -1,5 +1,5 @@
 import { library, config } from '@fortawesome/fontawesome-svg-core'
-import { faInstagram, faSquareFacebook } from '@fortawesome/free-brands-svg-icons'
+import { faInstagram, faLinkedin, faSquareFacebook } from '@fortawesome/free-brands-svg-icons'
 import { faSun, faEye, faEyeSlash, faCalendar, faSquare, faIdCard } from '@fortawesome/free-regular-svg-icons'
 import {
   faBars,
@@ -12,7 +12,8 @@ import {
   faChevronLeft,
   faChevronRight,
   faPlus,
-  faTrashAlt
+  faTrashAlt,
+  faXmark
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
@@ -20,7 +21,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 config.autoAddCss = false
 
 // Brand icons
-library.add(faSquareFacebook, faInstagram)
+library.add(faSquareFacebook, faInstagram, faLinkedin)
 // Regular icons
 library.add(faSun, faEye, faEyeSlash, faCalendar, faSquare, faIdCard)
 // Solid icons
@@ -35,7 +36,8 @@ library.add(
   faChevronLeft,
   faChevronRight,
   faPlus,
-  faTrashAlt
+  faTrashAlt,
+  faXmark
 )
 
 export default defineNuxtPlugin((nuxtApp) => {

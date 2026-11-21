@@ -22,11 +22,11 @@ a {
 */
 
 .index-page {
-  @apply bg-white z-10;
+  @apply bg-transparent z-10;
 }
 
 .big-footer {
-  @apply bg-neutral-300;
+  @apply bg-neutral-300 text-black;
 }
 
 .admin-page.page-enter-active .admin-page-content,

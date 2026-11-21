@@ -1,7 +1,7 @@
 <template>
-  <div class="min-h-screen w-full overflow-y-auto overflow-x-none flex flex-col">
-    <AppHeader class="z-50 absolute"/>
-    <div class="w-full h-screen shrink-0 bg-black z-10">
+  <div class="min-h-screen w-full overflow-y-auto overflow-x-hidden flex flex-col">
+    <AppHeader class="z-50 absolute" />
+    <div class="w-full h-screen shrink-0 bg-black z-10 relative overflow-hidden">
       <div id="bckg-dots" class="absolute w-full h-full opacity-10 -z-10"></div>
       <div id="bckg-smear" class="absolute w-full h-full -z-10"></div>
 
@@ -29,7 +29,15 @@
       </div>
     </div>
 
-    <slot></slot>
+    <div class="relative flex-1 flex flex-col robocomp-page-bg text-robocomp-light-1">
+      <HexBackground />
+
+      <div class="relative z-10 flex-1 flex flex-col">
+        <slot></slot>
+      </div>
+
+      <AppFooter class="relative z-20" />
+    </div>
   </div>
 </template>
 
@@ -41,7 +49,6 @@
 #bckg-smear {
   @apply bg-[url('/img/landing-page/bckg-smear.svg')] bg-cover;
 }
-
 
 .slide-up {
   opacity: 0;
@@ -77,4 +84,3 @@
   }
 }
 </style>
-

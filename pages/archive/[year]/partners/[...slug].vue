@@ -16,7 +16,5 @@ import NotFound from '~/components/slots/not-found.vue'
         </template>
       </content-doc>
     </main>
-
-    <AppFooter class="mt-auto" />
   </div>
 </template>

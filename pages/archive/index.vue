@@ -20,7 +20,5 @@ useHead({
         </template>
       </content-doc>
     </main>
-
-    <AppFooter />
   </div>
 </template>

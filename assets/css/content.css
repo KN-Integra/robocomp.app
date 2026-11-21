@@ -7,7 +7,7 @@
 }
 
 .markdown-content main {
-  @apply prose md:prose-lg lg:prose-xl xl:prose-2xl;
+  @apply prose prose-invert md:prose-lg lg:prose-xl xl:prose-2xl;
 }
 
 .markdown-content main > div {

@@ -426,7 +426,7 @@ onMounted(async () => {
 }
 
 .form-container .form-input span:not(.text-red-500) {
-  @apply text-black;
+  @apply text-robocomp-light-1;
 }
 
 .form-container .form-input p {

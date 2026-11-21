@@ -31,7 +31,5 @@ useHead({
         </template>
       </content-doc>
     </main>
-
-    <AppFooter class="mt-auto" />
   </div>
 </template>
