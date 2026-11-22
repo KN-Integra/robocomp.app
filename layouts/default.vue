@@ -1,5 +1,5 @@
 <template>
-  <div class="relative min-h-screen w-full overflow-x-hidden flex flex-col robocomp-page-bg text-robocomp-light-1">
+  <div class="relative min-h-screen w-full overflow-x-hidden flex flex-col robocomp-page-bg text-robocomp-white">
     <HexBackground />
 
     <AppHeader class="relative z-50" />

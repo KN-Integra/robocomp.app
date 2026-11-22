@@ -21,8 +21,8 @@
               v-for="link in navLinks"
               :key="link.link"
               :to="link.link"
-              class="no-underline whitespace-nowrap text-base font-normal tracking-wide transition-colors duration-200"
-              :class="isLinkActive(link.link) ? 'text-robocomp-blue' : 'text-robocomp-white hover:text-robocomp-blue'"
+              class="header-nav-link no-underline whitespace-nowrap text-base font-normal tracking-wide transition-colors duration-200"
+              :class="isLinkActive(link.link) ? 'header-nav-link-active' : ''"
             >
               {{ link.name }}
             </NuxtLink>
@@ -31,14 +31,14 @@
           <div class="flex flex-col items-center justify-center pl-2 leading-tight" aria-label="Wybór języka">
             <button
               type="button"
-              class="text-sm font-medium tracking-wider leading-tight text-robocomp-blue cursor-default"
+              class="header-lang-active text-sm font-medium tracking-wider leading-tight cursor-default"
               aria-current="true"
             >
               PL
             </button>
             <button
               type="button"
-              class="text-sm font-medium tracking-wider leading-tight text-robocomp-white cursor-default"
+              class="header-lang-inactive text-sm font-medium tracking-wider leading-tight cursor-default"
             >
               EN
             </button>
@@ -48,7 +48,7 @@
         <div class="flex lg:hidden items-center">
           <button
             type="button"
-            class="p-2 text-robocomp-white hover:text-robocomp-blue transition-colors duration-200"
+            class="header-menu-btn p-2 transition-colors duration-200"
             :aria-expanded="dropdownVisible"
             aria-label="Otwórz menu nawigacji"
             @click="dropdownVisible = !dropdownVisible"
@@ -69,12 +69,8 @@
               v-for="link in navLinks"
               :key="link.link"
               :to="link.link"
-              class="w-full py-3 px-6 text-center no-underline text-base font-normal tracking-wide transition-colors duration-200"
-              :class="
-                isLinkActive(link.link)
-                  ? 'text-robocomp-blue bg-robocomp-dark-2'
-                  : 'text-robocomp-white hover:text-robocomp-blue hover:bg-robocomp-dark-2'
-              "
+              class="header-nav-link w-full py-3 px-6 text-center no-underline text-base font-normal tracking-wide transition-colors duration-200 hover:bg-robocomp-dark-2"
+              :class="isLinkActive(link.link) ? 'header-nav-link-active bg-robocomp-dark-2' : ''"
               @click="dropdownVisible = false"
             >
               {{ link.name }}
@@ -85,12 +81,12 @@
             <div class="flex items-center justify-center gap-4 py-2" aria-label="Wybór języka">
               <button
                 type="button"
-                class="text-sm font-medium tracking-wider text-robocomp-blue cursor-default"
+                class="header-lang-active text-sm font-medium tracking-wider cursor-default"
                 aria-current="true"
               >
                 PL
               </button>
-              <button type="button" class="text-sm font-medium tracking-wider text-robocomp-white cursor-default">
+              <button type="button" class="header-lang-inactive text-sm font-medium tracking-wider cursor-default">
                 EN
               </button>
             </div>
@@ -126,6 +122,19 @@ watch(
 </script>
 
 <style>
+.header-nav-link,
+.header-lang-inactive,
+.header-menu-btn {
+  color: rgb(var(--robocomp-white));
+}
+
+.header-nav-link:hover,
+.header-nav-link-active,
+.header-lang-active,
+.header-menu-btn:hover {
+  color: rgb(var(--robocomp-blue));
+}
+
 .mobile-menu-enter-active,
 .mobile-menu-leave-active {
   transition:

@@ -26,7 +26,9 @@ a {
 }
 
 .big-footer {
-  @apply bg-neutral-300 text-black;
+  @apply bg-transparent text-robocomp-white;
+
+  color: rgb(var(--robocomp-white));
 }
 
 .admin-page.page-enter-active .admin-page-content,

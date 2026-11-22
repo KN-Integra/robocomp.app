@@ -18,7 +18,6 @@
           :data-col="cell.col"
           :data-row="cell.row"
           :points="cell.points"
-          :fill="HEX_FILL"
           shape-rendering="geometricPrecision"
           :class="cell.active ? 'hex-cell hex-cell-visible' : 'hex-cell hex-cell-hidden'"
         />
@@ -37,7 +36,6 @@
           :data-col="cell.col"
           :data-row="cell.row"
           :points="cell.points"
-          :fill="HEX_FILL"
           shape-rendering="geometricPrecision"
           :class="cell.active ? 'hex-cell hex-cell-visible' : 'hex-cell hex-cell-hidden'"
         />
@@ -58,7 +56,6 @@
           :data-col="cell.col"
           :data-row="cell.row"
           :points="cell.points"
-          :fill="HEX_FILL"
           shape-rendering="geometricPrecision"
           :class="cell.active ? 'hex-cell hex-cell-visible' : 'hex-cell hex-cell-hidden'"
         />
@@ -77,7 +74,6 @@
           :data-col="cell.col"
           :data-row="cell.row"
           :points="cell.points"
-          :fill="HEX_FILL"
           shape-rendering="geometricPrecision"
           :class="cell.active ? 'hex-cell hex-cell-visible' : 'hex-cell hex-cell-hidden'"
         />
@@ -87,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import { DEFAULT_DISPLAY_PREFERENCES } from '@/helpers/displayPreferences'
 import {
   computeHexPolygonPoints,
   createHexStripState,
@@ -95,6 +92,7 @@ import {
   pickNextHexToggle
 } from '~/helpers/hexGrid'
 
+import type { DisplayPreferences } from '@/helpers/displayPreferences'
 import type { HexStripState } from '~/helpers/hexGrid'
 
 type BreakpointMode = 'mobile' | 'tablet' | 'desktop'
@@ -132,9 +130,9 @@ interface StripInstance {
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
-const HEX_FILL = '#121315'
 const INITIAL_ROWS = 64
 
+const displayPreferences = useState<DisplayPreferences>('robocomp-display', () => DEFAULT_DISPLAY_PREFERENCES)
 const containerRef = ref<HTMLDivElement | null>(null)
 const desktopLeftSvgRef = ref<SVGSVGElement | null>(null)
 const desktopRightSvgRef = ref<SVGSVGElement | null>(null)
@@ -269,7 +267,6 @@ function createPolygonElement(
   polygon.setAttribute('data-col', String(col))
   polygon.setAttribute('data-row', String(row))
   polygon.setAttribute('points', computeHexPolygonPoints(cx, cy, profile.radius))
-  polygon.setAttribute('fill', HEX_FILL)
   polygon.setAttribute('shape-rendering', 'geometricPrecision')
   polygon.setAttribute('class', `hex-cell ${isActive ? 'hex-cell-visible' : 'hex-cell-hidden'}`)
   return polygon
@@ -330,7 +327,8 @@ function stopAnimation(): void {
 }
 
 function applyToggleOnStrip(strip: StripInstance, now: number, visibleRowRange: [number, number]): boolean {
-  const toggle = pickNextHexToggle(strip.state, now, visibleRowRange)
+  const animationDurationMs = Math.round(displayPreferences.value.hexagons.animationDurationSeconds * 1000)
+  const toggle = pickNextHexToggle(strip.state, now, visibleRowRange, Math.random, animationDurationMs)
   if (!toggle) {
     return false
   }
@@ -350,7 +348,8 @@ function applyToggleOnStrip(strip: StripInstance, now: number, visibleRowRange: 
 function scheduleNextTick(): void {
   stopAnimation()
 
-  if (reducedMotionQuery?.matches || document.visibilityState === 'hidden') {
+  const togglesPerSecond = displayPreferences.value.hexagons.togglesPerSecond
+  if (reducedMotionQuery?.matches || document.visibilityState === 'hidden' || togglesPerSecond <= 0) {
     return
   }
   const pair = getActiveStrips()
@@ -358,7 +357,7 @@ function scheduleNextTick(): void {
     return
   }
 
-  const delay = 170 + Math.random() * 60
+  const delay = Math.max(16, (1000 / togglesPerSecond) * (0.85 + Math.random() * 0.3))
   timerId = setTimeout(() => {
     const container = containerRef.value
     const activePair = getActiveStrips()
@@ -506,14 +505,15 @@ onBeforeUnmount(() => {
 }
 
 .hex-cell {
+  fill: rgb(var(--robocomp-dark-1));
   transform-box: fill-box;
   transform-origin: center;
 }
 
 .hex-cell.hex-cell-animating {
   transition:
-    opacity 1.8s ease-in-out,
-    transform 1.8s ease-in-out !important;
+    opacity var(--robocomp-hex-duration, 1.8s) ease-in-out,
+    transform var(--robocomp-hex-duration, 1.8s) ease-in-out !important;
 }
 
 .hex-cell-visible {

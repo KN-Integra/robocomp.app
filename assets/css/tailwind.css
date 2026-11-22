@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --robocomp-blue: 0 172 220;
+  --robocomp-red: 238 63 54;
+  --robocomp-black: 0 0 0;
+  --robocomp-dark-1: 18 19 21;
+  --robocomp-dark-2: 28 29 34;
+  --robocomp-dark-3: 49 50 54;
+  --robocomp-white: 255 255 255;
+  --robocomp-light-1: 237 237 237;
+  --robocomp-light-2: 217 217 217;
+  --robocomp-hex-duration: 1.8s;
+}
+
 html,
 body {
   @apply overflow-x-hidden;
@@ -43,14 +56,26 @@ h1 {
 
 @layer components {
   .robocomp-bar-bg {
-    background: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(var(--robocomp-black)) 10%,
+      rgb(var(--robocomp-black)) 90%,
+      transparent 100%
+    );
   }
 
   .robocomp-page-bg {
-    background-color: #1c1d22;
+    color: rgb(var(--robocomp-white));
+    background-color: rgb(var(--robocomp-dark-2));
     background-image:
-      linear-gradient(90deg, rgb(238 63 54 / 45%) 0%, rgb(238 63 54 / 16%) 28px, transparent 64px),
-      linear-gradient(270deg, rgb(0 172 220 / 45%) 0%, rgb(0 172 220 / 16%) 28px, transparent 64px);
+      linear-gradient(90deg, rgb(var(--robocomp-red) / 45%) 0%, rgb(var(--robocomp-red) / 16%) 28px, transparent 64px),
+      linear-gradient(
+        270deg,
+        rgb(var(--robocomp-blue) / 45%) 0%,
+        rgb(var(--robocomp-blue) / 16%) 28px,
+        transparent 64px
+      );
   }
 
   @media (min-width: 768px) {
@@ -58,16 +83,16 @@ h1 {
       background-image:
         linear-gradient(
           90deg,
-          rgb(238 63 54 / 80%) 0%,
-          rgb(238 63 54 / 50%) 40px,
-          rgb(238 63 54 / 18%) 85px,
+          rgb(var(--robocomp-red) / 80%) 0%,
+          rgb(var(--robocomp-red) / 50%) 40px,
+          rgb(var(--robocomp-red) / 18%) 85px,
           transparent 145px
         ),
         linear-gradient(
           270deg,
-          rgb(0 172 220 / 80%) 0%,
-          rgb(0 172 220 / 50%) 40px,
-          rgb(0 172 220 / 18%) 85px,
+          rgb(var(--robocomp-blue) / 80%) 0%,
+          rgb(var(--robocomp-blue) / 50%) 40px,
+          rgb(var(--robocomp-blue) / 18%) 85px,
           transparent 145px
         );
     }
@@ -78,16 +103,16 @@ h1 {
       background-image:
         linear-gradient(
           90deg,
-          rgb(238 63 54 / 92%) 0%,
-          rgb(238 63 54 / 68%) 65px,
-          rgb(238 63 54 / 24%) 130px,
+          rgb(var(--robocomp-red) / 92%) 0%,
+          rgb(var(--robocomp-red) / 68%) 65px,
+          rgb(var(--robocomp-red) / 24%) 130px,
           transparent 215px
         ),
         linear-gradient(
           270deg,
-          rgb(0 172 220 / 92%) 0%,
-          rgb(0 172 220 / 68%) 65px,
-          rgb(0 172 220 / 24%) 130px,
+          rgb(var(--robocomp-blue) / 92%) 0%,
+          rgb(var(--robocomp-blue) / 68%) 65px,
+          rgb(var(--robocomp-blue) / 24%) 130px,
           transparent 215px
         );
     }
@@ -95,9 +120,11 @@ h1 {
 
   .header-shadow {
     @apply relative !p-6;
-    @apply bg-black !text-white;
+    @apply bg-robocomp-black !text-robocomp-white;
     @apply w-max;
     @apply !text-2xl !font-normal;
+
+    color: rgb(var(--robocomp-white)) !important;
   }
 
   .header-shadow::before {
@@ -119,7 +146,7 @@ h1 {
     @apply w-48;
     @apply p-4;
     @apply inline-flex justify-center;
-    @apply bg-white;
+    @apply bg-robocomp-white;
     @apply bg-center bg-no-repeat bg-contain bg-origin-content;
   }
 
@@ -133,7 +160,7 @@ h1 {
 .docs-page.markdown-content .primary-header,
 .partner-page.markdown-content .primary-header {
   @apply header-shadow header-shadow-after;
-  @apply before:bg-sky-400;
+  @apply before:bg-robocomp-blue;
   @apply after:bg-[url('/img/header-gradient.svg')];
   @apply tracking-wide;
 }
@@ -148,11 +175,13 @@ h1 {
 .docs-page.markdown-content h1,
 .partner-page.markdown-content h1 {
   @apply header-shadow;
-  @apply before:bg-red-400;
+  @apply before:bg-robocomp-red;
   @apply self-center;
   @apply w-max;
-  @apply bg-black !text-white;
+  @apply bg-robocomp-black !text-robocomp-white;
   @apply uppercase !text-base sm:!text-2xl tracking-[.3rem];
+
+  color: rgb(var(--robocomp-white)) !important;
 }
 
 .svg-inline--fa,

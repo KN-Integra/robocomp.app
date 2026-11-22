@@ -19,15 +19,15 @@ module.exports = {
     extend: {
       colors: {
         robocomp: {
-          'blue': '#00ACDC',
-          'red': '#EE3F36',
-          'black': '#000000',
-          'dark-1': '#121315',
-          'dark-2': '#1C1D22',
-          'dark-3': '#313236',
-          'white': '#FFFFFF',
-          'light-1': '#EDEDED',
-          'light-2': '#D9D9D9'
+          'blue': 'rgb(var(--robocomp-blue) / <alpha-value>)',
+          'red': 'rgb(var(--robocomp-red) / <alpha-value>)',
+          'black': 'rgb(var(--robocomp-black) / <alpha-value>)',
+          'dark-1': 'rgb(var(--robocomp-dark-1) / <alpha-value>)',
+          'dark-2': 'rgb(var(--robocomp-dark-2) / <alpha-value>)',
+          'dark-3': 'rgb(var(--robocomp-dark-3) / <alpha-value>)',
+          'white': 'rgb(var(--robocomp-white) / <alpha-value>)',
+          'light-1': 'rgb(var(--robocomp-light-1) / <alpha-value>)',
+          'light-2': 'rgb(var(--robocomp-light-2) / <alpha-value>)'
         }
       }
     },

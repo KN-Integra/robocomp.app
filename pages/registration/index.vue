@@ -422,11 +422,11 @@ onMounted(async () => {
 
 .form-container .form-input input,
 .form-container .form-input select {
-  @apply bg-neutral-100 border border-neutral-300 focus:ring-0 rounded-md text-black placeholder:text-neutral-400;
+  @apply bg-robocomp-light-1 border border-robocomp-light-2 focus:ring-0 rounded-md text-robocomp-black placeholder:text-neutral-400;
 }
 
 .form-container .form-input span:not(.text-red-500) {
-  @apply text-robocomp-light-1;
+  @apply text-robocomp-white;
 }
 
 .form-container .form-input p {

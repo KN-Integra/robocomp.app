@@ -443,7 +443,8 @@ export function pickNextHexToggle(
   state: HexStripState,
   now: number,
   visibleRowRange: [number, number],
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  animationDurationMs: number = HEX_ANIMATION_DURATION_MS
 ): HexToggleResult | null {
   if (state.rows <= 0 || state.maxCols <= 1) {
     return null
@@ -480,10 +481,14 @@ export function pickNextHexToggle(
     ? removeCandidates[Math.floor(rng() * removeCandidates.length)]
     : pickWeightedCandidate(addCandidates, rng)
 
+  const safeDurationMs = Number.isFinite(animationDurationMs)
+    ? Math.max(0, animationDurationMs)
+    : HEX_ANIMATION_DURATION_MS
+  const restMs = Math.min(400, Math.round(safeDurationMs * 0.25))
   const nextActive = !shouldRemove
   state.active[chosen.col][chosen.row] = nextActive
-  state.animationEndAt[chosen.col][chosen.row] = now + HEX_ANIMATION_DURATION_MS
-  state.cooldownUntil[chosen.col][chosen.row] = now + HEX_ANIMATION_DURATION_MS + 400
+  state.animationEndAt[chosen.col][chosen.row] = now + safeDurationMs
+  state.cooldownUntil[chosen.col][chosen.row] = now + safeDurationMs + restMs
 
   return {
     col: chosen.col,

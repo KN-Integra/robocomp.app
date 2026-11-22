@@ -2,7 +2,12 @@
 import { SpeedInsights } from '@vercel/speed-insights/nuxt'
 import { initFlowbite } from 'flowbite'
 
+import { DEFAULT_DISPLAY_PREFERENCES, buildDisplayCss } from '@/helpers/displayPreferences'
+import { DEFAULT_PALETTE, buildPaletteCss } from '@/helpers/palette'
 import { useUserStore } from '~/store/user.store'
+
+import type { DisplayPreferences } from '@/helpers/displayPreferences'
+import type { SitePalette } from '@/helpers/palette'
 
 const runtimeConfig = useRuntimeConfig()
 const { $pwa } = useNuxtApp()
@@ -10,12 +15,24 @@ const { $pwa } = useNuxtApp()
 const $route = useRoute()
 
 const userStore = useUserStore()
+const displayPreferences = useState<DisplayPreferences>('robocomp-display', () => DEFAULT_DISPLAY_PREFERENCES)
+const palette = useState<SitePalette>('robocomp-palette', () => DEFAULT_PALETTE)
 
 useHead(() => ({
   link: [
     {
       rel: 'canonical',
       href: 'https://www.robocomp.info' + $route.path
+    }
+  ],
+  style: [
+    {
+      id: 'robocomp-palette',
+      textContent: buildPaletteCss(palette.value)
+    },
+    {
+      id: 'robocomp-display',
+      textContent: buildDisplayCss(displayPreferences.value)
     }
   ]
 }))

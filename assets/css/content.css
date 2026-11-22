@@ -4,10 +4,41 @@
 
 .prose p {
   @apply text-justify;
+
+  color: rgb(var(--robocomp-white));
 }
 
 .markdown-content main {
   @apply prose prose-invert md:prose-lg lg:prose-xl xl:prose-2xl;
+}
+
+.prose-invert,
+.markdown-content main {
+  --tw-prose-body: rgb(var(--robocomp-white));
+  --tw-prose-headings: rgb(var(--robocomp-white));
+  --tw-prose-lead: rgb(var(--robocomp-white));
+  --tw-prose-links: rgb(var(--robocomp-blue));
+  --tw-prose-bold: rgb(var(--robocomp-white));
+  --tw-prose-counters: rgb(var(--robocomp-white));
+  --tw-prose-bullets: rgb(var(--robocomp-white));
+  --tw-prose-quotes: rgb(var(--robocomp-white));
+  --tw-prose-captions: rgb(var(--robocomp-white));
+  --tw-prose-code: rgb(var(--robocomp-white));
+  --tw-prose-invert-body: rgb(var(--robocomp-white));
+  --tw-prose-invert-headings: rgb(var(--robocomp-white));
+  --tw-prose-invert-lead: rgb(var(--robocomp-white));
+  --tw-prose-invert-links: rgb(var(--robocomp-blue));
+  --tw-prose-invert-bold: rgb(var(--robocomp-white));
+  --tw-prose-invert-counters: rgb(var(--robocomp-white));
+  --tw-prose-invert-bullets: rgb(var(--robocomp-white));
+  --tw-prose-invert-quotes: rgb(var(--robocomp-white));
+  --tw-prose-invert-captions: rgb(var(--robocomp-white));
+  --tw-prose-invert-code: rgb(var(--robocomp-white));
+}
+
+.markdown-content main p,
+.markdown-content main li {
+  color: rgb(var(--robocomp-white));
 }
 
 .markdown-content main > div {
@@ -23,7 +54,9 @@
 }
 
 .markdown-content a {
-  @apply underline text-sky-500;
+  @apply underline;
+
+  color: rgb(var(--robocomp-blue));
 }
 
 .markdown-content .map-container {
@@ -45,7 +78,7 @@
 
 .markdown-content.docs-page .big-footer, 
 .markdown-content.partner-page .big-footer {
-  @apply bg-white;
+  @apply bg-transparent;
 }
 
 .markdown-content.docs-page main p,

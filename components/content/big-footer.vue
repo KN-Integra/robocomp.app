@@ -143,8 +143,8 @@ onMounted(() => {
 
         <span class="flex flex-col items-center">
           <NuxtLink
-            :to="$props.linkType === 'internal' ? '/blog/about' : 'http://www.integra.agh.edu.pl/'"
-            :target="$props.linkType === 'internal' ? '_self' : '_blank'"
+            to="http://www.integra.agh.edu.pl/"
+            target="_blank"
             rel="noopener noreferrer"
             class="partner-logo"
             :style="`background-image: url('${imgPathPrefix}/logo/integra.png')`"
@@ -207,8 +207,8 @@ onMounted(() => {
         <span class="inline-flex flex-wrap justify-center gap-8">
           <span v-for="partner in partnerList" :key="partner.internalName" class="flex flex-col items-center">
             <NuxtLink
-              :to="$props.linkType === 'internal' ? `/blog/partners/${partner.internalName}` : partner.url"
-              :target="$props.linkType === 'internal' ? '_self' : '_blank'"
+              :to="partner.url"
+              target="_blank"
               rel="noopener noreferrer"
               class="partner-logo"
               :style="`background-image: url('${imgPathPrefix}${partner.logo}')`"
@@ -217,7 +217,7 @@ onMounted(() => {
             </NuxtLink>
 
             <span
-              v-if="$props.logoSize !== 'small' || type === 'honorary'"
+              v-if="$props.logoSize !== 'small'"
               class="w-48 mt-2 text-xl font-bold text-center text-wrap"
               v-html="partner.name"
             ></span>
