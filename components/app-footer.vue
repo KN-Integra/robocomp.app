@@ -1,5 +1,5 @@
 <template>
-  <footer class="footer-bar w-full robocomp-bar-bg text-robocomp-white mt-auto">
+  <footer class="footer-bar w-full robocomp-bar-bg text-robocomp-white mt-auto font-orbitron">
     <div
       class="w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20 py-6 flex flex-col md:flex-row items-center justify-between gap-4"
     >

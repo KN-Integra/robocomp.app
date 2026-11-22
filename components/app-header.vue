@@ -1,5 +1,5 @@
 <template>
-  <header id="page-header" class="w-full h-20">
+  <header id="page-header" class="w-full h-20 font-orbitron">
     <div class="fixed top-0 left-0 z-50 w-full h-20 robocomp-bar-bg">
       <div class="w-full h-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20 flex items-center justify-between gap-4">
         <NuxtLink

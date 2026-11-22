@@ -32,7 +32,10 @@ module.exports = {
       }
     },
     fontFamily: {
-      display: '"Red Hat Display", sans-serif'
+      sans: ['"Oxanium"', 'sans-serif'],
+      display: ['"Oxanium"', 'sans-serif'],
+      oxanium: ['"Oxanium"', 'sans-serif'],
+      orbitron: ['"Orbitron"', 'sans-serif']
     },
     backgroundImage: {
       'gradient-light': 'linear-gradient(180deg, rgba(251, 146, 60, 0.25) 0%, rgba(251, 146, 60, 0.75) 100%)',

@@ -15,7 +15,7 @@
 .prose-invert,
 .markdown-content main {
   --tw-prose-body: rgb(var(--robocomp-white));
-  --tw-prose-headings: rgb(var(--robocomp-white));
+  --tw-prose-headings: rgb(var(--robocomp-blue));
   --tw-prose-lead: rgb(var(--robocomp-white));
   --tw-prose-links: rgb(var(--robocomp-blue));
   --tw-prose-bold: rgb(var(--robocomp-white));
@@ -25,7 +25,7 @@
   --tw-prose-captions: rgb(var(--robocomp-white));
   --tw-prose-code: rgb(var(--robocomp-white));
   --tw-prose-invert-body: rgb(var(--robocomp-white));
-  --tw-prose-invert-headings: rgb(var(--robocomp-white));
+  --tw-prose-invert-headings: rgb(var(--robocomp-blue));
   --tw-prose-invert-lead: rgb(var(--robocomp-white));
   --tw-prose-invert-links: rgb(var(--robocomp-blue));
   --tw-prose-invert-bold: rgb(var(--robocomp-white));
@@ -45,6 +45,17 @@
   @apply flex flex-col;
 }
 
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content h4,
+.markdown-content h5,
+.markdown-content h6 {
+  @apply text-center no-underline;
+
+  color: rgb(var(--robocomp-blue));
+  text-decoration: none;
+}
+
 .markdown-content h2 {
   font-size: 1.5em;
 }
@@ -57,6 +68,22 @@
   @apply underline;
 
   color: rgb(var(--robocomp-blue));
+}
+
+.markdown-content h1 a,
+.markdown-content h2 a,
+.markdown-content h3 a,
+.markdown-content h4 a,
+.markdown-content h5 a,
+.markdown-content h6 a,
+.markdown-content h1 a:hover,
+.markdown-content h2 a:hover,
+.markdown-content h3 a:hover,
+.markdown-content h4 a:hover,
+.markdown-content h5 a:hover,
+.markdown-content h6 a:hover {
+  color: rgb(var(--robocomp-blue)) !important;
+  text-decoration: none !important;
 }
 
 .markdown-content .map-container {

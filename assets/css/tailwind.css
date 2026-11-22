@@ -17,7 +17,7 @@
 
 html,
 body {
-  @apply overflow-x-hidden;
+  @apply overflow-x-hidden font-display;
 }
 
 *,
@@ -26,7 +26,6 @@ body {
   @apply box-border;
   @apply m-0;
   @apply p-0;
-  @apply font-display;
   @apply transition-colors;
   @apply ease-in-out;
   @apply duration-300;
@@ -119,25 +118,25 @@ h1 {
   }
 
   .header-shadow {
-    @apply relative !p-6;
-    @apply bg-robocomp-black !text-robocomp-white;
+    @apply relative top-0 left-0 !p-6;
+    @apply bg-robocomp-black !text-robocomp-blue;
     @apply w-max;
     @apply !text-2xl !font-normal;
 
-    color: rgb(var(--robocomp-white)) !important;
+    color: rgb(var(--robocomp-blue)) !important;
   }
 
   .header-shadow::before {
     content: '';
 
     @apply absolute w-full h-full -top-3 -left-3.5 -z-10;
-    @apply bg-cover;
+    @apply bg-robocomp-blue bg-cover;
   }
 
   .header-shadow-after::after {
     content: '';
 
-    @apply absolute top-0 right-0 z-10 w-full h-full;
+    @apply absolute top-0 right-0 z-10 w-full h-full pointer-events-none;
     @apply bg-cover;
   }
 
@@ -175,13 +174,35 @@ h1 {
 .docs-page.markdown-content h1,
 .partner-page.markdown-content h1 {
   @apply header-shadow;
-  @apply before:bg-robocomp-red;
+  @apply before:bg-robocomp-blue;
   @apply self-center;
   @apply w-max;
-  @apply bg-robocomp-black !text-robocomp-white;
+  @apply bg-robocomp-black !text-robocomp-blue;
   @apply uppercase !text-base sm:!text-2xl tracking-[.3rem];
 
-  color: rgb(var(--robocomp-white)) !important;
+  color: rgb(var(--robocomp-light-1)) !important;
+}
+
+.primary-header:hover,
+.index-page.markdown-content h1:hover,
+.blog-page.markdown-content h1:hover,
+.docs-page.markdown-content h1:hover,
+.partner-page.markdown-content h1:hover,
+.docs-page.markdown-content .primary-header:hover,
+.partner-page.markdown-content .primary-header:hover {
+  top: -0.25rem;
+  left: -0.3125rem;
+}
+
+.primary-header:hover::before,
+.index-page.markdown-content h1:hover::before,
+.blog-page.markdown-content h1:hover::before,
+.docs-page.markdown-content h1:hover::before,
+.partner-page.markdown-content h1:hover::before,
+.docs-page.markdown-content .primary-header:hover::before,
+.partner-page.markdown-content .primary-header:hover::before {
+  top: -0.1875rem;
+  left: -0.1875rem;
 }
 
 .svg-inline--fa,
