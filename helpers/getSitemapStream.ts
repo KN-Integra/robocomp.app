@@ -23,6 +23,10 @@ export default async function getSitemapStream(event: any) {
   })
 
   docs.forEach((doc) => {
+    if (doc._path === '/main_page') {
+      return
+    }
+
     sitemap.write({
       url: doc._path,
       title: doc.title,

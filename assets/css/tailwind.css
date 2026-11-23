@@ -155,21 +155,17 @@ h1 {
   }
 }
 
-.index-page.markdown-content h1,
 .docs-page.markdown-content .primary-header,
 .partner-page.markdown-content .primary-header {
   @apply header-shadow header-shadow-after;
   @apply before:bg-robocomp-blue;
   @apply after:bg-[url('/img/header-gradient.svg')];
   @apply tracking-wide;
-}
-
-.docs-page.markdown-content .primary-header,
-.partner-page.markdown-content .primary-header {
   @apply !text-lg;
 }
 
 .primary-header,
+.index-page.markdown-content h1,
 .blog-page.markdown-content h1,
 .docs-page.markdown-content h1,
 .partner-page.markdown-content h1 {
