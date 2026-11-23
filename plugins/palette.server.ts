@@ -7,6 +7,11 @@ import type { SitePalette } from '@/helpers/palette'
 
 export default defineNuxtPlugin(() => {
   const paletteState = useState<SitePalette>('robocomp-palette', () => DEFAULT_PALETTE)
+
+  if (!import.meta.dev) {
+    return
+  }
+
   const palettePath = resolve(process.cwd(), 'content/preferences/palette.json')
 
   let loadedPalette = DEFAULT_PALETTE

@@ -7,6 +7,11 @@ import type { DisplayPreferences } from '@/helpers/displayPreferences'
 
 export default defineNuxtPlugin(() => {
   const displayState = useState<DisplayPreferences>('robocomp-display', () => DEFAULT_DISPLAY_PREFERENCES)
+
+  if (!import.meta.dev) {
+    return
+  }
+
   const displayPath = resolve(process.cwd(), 'content/preferences/display.json')
 
   let loadedDisplay = DEFAULT_DISPLAY_PREFERENCES
