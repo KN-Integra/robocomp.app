@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import calculateCountdown from '~/helpers/calculateCountdown'
+import { UI_TRANSLATIONS } from '~/settings/i18n'
 
+const { t } = useLocale()
 const runtimeConfig = useRuntimeConfig()
 const EVENT_DATE = computed(() => new Date(runtimeConfig.public.EVENT_DATE))
 
@@ -24,6 +26,6 @@ onBeforeMount(() => {
 
 <template>
   <h2 class="!my-0">
-    Czas do wydarzenia: <span>{{ countdown }}</span>
+    {{ t(UI_TRANSLATIONS.countdownComponent.prefix) }} <span>{{ countdown }}</span>
   </h2>
 </template>

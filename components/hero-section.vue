@@ -27,17 +27,17 @@
         <div class="hero-content-body text-robocomp-light-1 text-base sm:text-lg leading-relaxed max-w-[600px]">
           <ContentRenderer v-if="heroContent" :value="heroContent">
             <template #empty>
-              <p>{{ FALLBACK_HERO_DESCRIPTION }}</p>
+              <p>{{ t(UI_TRANSLATIONS.hero.fallbackDescription) }}</p>
             </template>
           </ContentRenderer>
-          <p v-else>{{ FALLBACK_HERO_DESCRIPTION }}</p>
+          <p v-else>{{ t(UI_TRANSLATIONS.hero.fallbackDescription) }}</p>
         </div>
 
         <NuxtLink
           to="/registration"
           class="hero-cta-btn inline-flex items-center justify-center rounded-none bg-robocomp-blue px-8 py-4 font-oxanium text-sm sm:text-base font-semibold uppercase tracking-[0.18em] text-robocomp-white no-underline select-none"
         >
-          Dołącz do nas
+          {{ t(UI_TRANSLATIONS.hero.cta) }}
         </NuxtLink>
 
         <div class="mt-2 sm:mt-4 flex flex-wrap items-center gap-6 sm:gap-8">
@@ -46,7 +46,7 @@
               to="https://www.agh.edu.pl/"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Akademia Górniczo-Hutnicza"
+              :aria-label="t(UI_TRANSLATIONS.hero.aghAria)"
               class="linked-image-white inline-flex items-center shrink-0 no-underline"
             >
               <img src="/logo/agh.jpg" alt="AGH" class="h-12 sm:h-14 w-auto object-contain select-none" />
@@ -58,12 +58,12 @@
               to="http://www.integra.agh.edu.pl/"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Koło Naukowe Integra"
+              :aria-label="t(UI_TRANSLATIONS.hero.integraAria)"
               class="linked-image-white inline-flex items-center shrink-0 no-underline"
             >
               <img
                 src="/logo/integra.png"
-                alt="Koło Naukowe Integra"
+                :alt="t(UI_TRANSLATIONS.hero.integraAria)"
                 class="h-12 sm:h-14 w-auto object-contain select-none"
               />
             </NuxtLink>
@@ -84,10 +84,12 @@
 </template>
 
 <script setup lang="ts">
+import { UI_TRANSLATIONS } from '~/settings/i18n'
+
 const TOUCH_FADE_DELAY_MS = 1200
 const DEFAULT_HERO_HEIGHT = 900
-const FALLBACK_HERO_DESCRIPTION =
-  'Festiwal robotyki ROBOCOMP to inicjatywa Koła Naukowego Integra. Główną atrakcją będą zawody robotów oraz pokazy firm związanych z robotyką, automatyką i elektroniką.'
+
+const { t } = useLocale()
 
 const { data: heroContent } = await useAsyncData('hero-main-page', async () => {
   try {

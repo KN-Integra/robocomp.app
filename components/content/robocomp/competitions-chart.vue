@@ -2,12 +2,14 @@
 import { H3Error } from 'h3'
 import { Chart } from 'vue-chartjs'
 
-const $route = useRoute()
-
-import CHART_CONFIG from '~/settings/charts/competitions.chart'
+import { createCompetitionsChartOptions } from '~/settings/charts/competitions.chart'
+import { UI_TRANSLATIONS } from '~/settings/i18n'
 
 import type { StatsResponse } from '~/server/api/stats/index.get'
 import type { Dataset } from '~/types'
+
+const $route = useRoute()
+const { locale, t } = useLocale()
 
 const key = ref((Math.random() * 10).toString())
 
@@ -16,7 +18,8 @@ const chartData = ref({
   datasets: [] as Dataset[]
 })
 
-const chartOptions = ref(CHART_CONFIG)
+const chartOptions = computed(() => createCompetitionsChartOptions(locale.value))
+const chartKey = computed(() => `${key.value}-${locale.value}`)
 
 const { status } = useLazyAsyncData('competitions-chart', async () => {
   if (import.meta.server) {
@@ -63,12 +66,12 @@ onBeforeMount(() => {
 
 <template>
   <div>
-    <span v-if="status === 'pending'">Ładowanie...</span>
+    <span v-if="status === 'pending'">{{ t(UI_TRANSLATIONS.widgets.loading) }}</span>
 
-    <div :key="key" class="h-[15rem] sm:h-[calc(100vh_-_35.5rem)] px-4">
+    <div :key="chartKey" class="h-[15rem] sm:h-[calc(100vh_-_35.5rem)] px-4">
       <lazy-client-only>
         <!-- @vue-expect-error: VueChartJs is not typed properly -->
-        <Chart :id="key" :options="chartOptions" :data="chartData" type="doughnut" />
+        <Chart :id="chartKey" :options="chartOptions" :data="chartData" type="doughnut" />
       </lazy-client-only>
     </div>
   </div>

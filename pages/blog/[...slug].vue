@@ -8,20 +8,22 @@ const shouldCrawl = computed(() => {
   return $route.fullPath !== '/blog'
 })
 
-useHead({
+useHead(() => ({
   meta: [
     {
       property: 'robots',
       content: shouldCrawl.value ? 'index, follow' : 'noindex, nofollow'
     }
   ]
-})
+}))
+
+useLocalizedContentHead()
 </script>
 
 <template>
   <div class="blog-page content-page markdown-content flex flex-col flex-1">
     <main class="container flex-1 mx-auto my-8 px-4 lg:px-0">
-      <content-doc>
+      <content-doc :head="false">
         <template #not-found>
           <not-found />
         </template>

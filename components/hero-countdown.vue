@@ -4,10 +4,10 @@
     :class="pulseClass"
     role="timer"
     aria-live="off"
-    aria-label="Odliczanie do wydarzenia"
+    :aria-label="t(UI_TRANSLATIONS.hero.countdownAria)"
   >
     <span class="font-oxanium uppercase tracking-[0.2em] text-xs leading-none text-robocomp-light-2">
-      Do wydarzenia
+      {{ t(UI_TRANSLATIONS.hero.untilEvent) }}
     </span>
 
     <div class="hero-countdown-digits flex items-start gap-1.5 sm:gap-2">
@@ -38,6 +38,7 @@
 
 <script setup lang="ts">
 import { calculateCountdownParts } from '~/helpers/calculateCountdown'
+import { UI_TRANSLATIONS } from '~/settings/i18n'
 
 import type { CountdownParts } from '~/helpers/calculateCountdown'
 
@@ -47,6 +48,7 @@ interface CountdownSegment {
   label: string
 }
 
+const { t } = useLocale()
 const runtimeConfig = useRuntimeConfig()
 
 const eventDate = computed(() => {
@@ -79,10 +81,10 @@ const pulseClass = computed(() => {
 })
 
 const segments = computed<CountdownSegment[]>(() => [
-  { key: 'days', value: parts.value.days, label: 'DNI' },
-  { key: 'hours', value: parts.value.hours, label: 'GODZ' },
-  { key: 'minutes', value: parts.value.minutes, label: 'MIN' },
-  { key: 'seconds', value: parts.value.seconds, label: 'SEK' }
+  { key: 'days', value: parts.value.days, label: t(UI_TRANSLATIONS.hero.days) },
+  { key: 'hours', value: parts.value.hours, label: t(UI_TRANSLATIONS.hero.hours) },
+  { key: 'minutes', value: parts.value.minutes, label: t(UI_TRANSLATIONS.hero.minutes) },
+  { key: 'seconds', value: parts.value.seconds, label: t(UI_TRANSLATIONS.hero.seconds) }
 ])
 
 function updateCountdown(triggerPulse: boolean): void {

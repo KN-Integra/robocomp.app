@@ -1,3 +1,8 @@
+import { formatLocalizedTemplate, pickLocalizedText } from '~/helpers/i18n'
+import { UI_TRANSLATIONS } from '~/settings/i18n'
+
+import type { Locale } from '~/helpers/i18n'
+
 const SCALES_CONFIG = {
   x: {
     display: true,
@@ -31,27 +36,29 @@ const ANNOTATIONS_CONFIG = {
   annotations: {}
 }
 
-const CHART_CONFIG = {
-  // responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: { display: true, position: 'right' },
-    tooltip: {
-      enabled: true,
-
-      callbacks: {
-        //   title: (items: { label: string; dataset: { label: string } }[]) =>
-        //     `${items[0].label} (${items[0].dataset.label})`,
-        label: (ctx: { formattedValue: string }) => ` Ilość robotów: ${ctx.formattedValue}`
+export function createCompetitionsChartOptions(locale: Locale = 'pl') {
+  return {
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: true, position: 'right' },
+      tooltip: {
+        enabled: true,
+        callbacks: {
+          label: (ctx: { formattedValue: string }) =>
+            ` ${formatLocalizedTemplate(pickLocalizedText(UI_TRANSLATIONS.widgets.charts.robotsCount, locale), {
+              count: ctx.formattedValue
+            })}`
+        }
+      },
+      annotation: { ...ANNOTATIONS_CONFIG },
+      datalabels: {
+        display: true
       }
-    },
-    annotation: ANNOTATIONS_CONFIG,
-    datalabels: {
-      display: true
     }
   }
-  // scales: SCALES_CONFIG
 }
+
+const CHART_CONFIG = createCompetitionsChartOptions('pl')
 
 export default CHART_CONFIG
 export { ANNOTATIONS_CONFIG, SCALES_CONFIG }

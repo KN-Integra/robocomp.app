@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { UI_TRANSLATIONS } from '~/settings/i18n'
+
 const $props = defineProps<{
   logoSize?: 'small' | 'medium' | 'large'
   linkType?: 'internal' | 'external'
@@ -12,20 +14,18 @@ interface IPartner {
   type: 'gold' | 'silver' | 'bronze' | 'media' | 'support' | 'honorary' | 'medical' | 'cultural'
 }
 
+const { t } = useLocale()
 const $route = useRoute()
 const imgPathPrefix = computed(() =>
   $route.path.startsWith('/archive') ? `/archive/${$route.path.split('/')[2]}` : ''
 )
 
-enum TypeToDisplay {
-  gold = 'Złoci Partnerzy',
-  silver = 'Srebrni Partnerzy',
-  bronze = 'Brązowi Partnerzy',
-  medical = 'Opieka Medyczna',
-  media = 'Patroni Medialni',
-  honorary = 'Patronat Honorowy',
-  cultural = 'Patronat Kulturalny',
-  support = 'Wsparcie Wydarzenia'
+function getPartnerTypeLabel(type: string): string {
+  const map = UI_TRANSLATIONS.bigFooter.partnerTypes
+  if (type in map) {
+    return t(map[type as keyof typeof map])
+  }
+  return type
 }
 
 const { status, data: partners } = useAsyncData<Record<string, IPartner[]>>('partners', async () => {
@@ -91,7 +91,7 @@ onMounted(() => {
     }"
   >
     <div class="flex flex-col items-center gap-8">
-      <div class="mt-6 primary-header">Organizatorzy</div>
+      <div class="mt-6 primary-header">{{ t(UI_TRANSLATIONS.bigFooter.organizers) }}</div>
 
       <span class="inline-flex flex-wrap justify-center gap-8">
         <span class="flex flex-col items-center">
@@ -102,11 +102,15 @@ onMounted(() => {
             class="partner-logo"
             :style="`background-image: url('${imgPathPrefix}/logo/agh${$props.logoSize === 'small' ? '' : '-text'}.jpg')`"
           >
-            <span class="sr-only">Akademia Górniczo-Hutnicza</span>
+            <span class="sr-only">{{ t(UI_TRANSLATIONS.bigFooter.orgs.aghSr) }}</span>
           </NuxtLink>
 
-          <span v-if="$props.logoSize !== 'small'" class="text-lg font-bold">Akademia</span>
-          <span v-if="$props.logoSize !== 'small'" class="text-lg font-bold">Górniczo-Hutnicza</span>
+          <span v-if="$props.logoSize !== 'small'" class="text-lg font-bold">{{
+            t(UI_TRANSLATIONS.bigFooter.orgs.aghLine1)
+          }}</span>
+          <span v-if="$props.logoSize !== 'small'" class="text-lg font-bold">{{
+            t(UI_TRANSLATIONS.bigFooter.orgs.aghLine2)
+          }}</span>
         </span>
 
         <span class="flex flex-col items-center">
@@ -117,13 +121,21 @@ onMounted(() => {
             class="partner-logo"
             :style="`background-image: url('${imgPathPrefix}/logo/weaiib.jpg')`"
           >
-            <span class="sr-only">Wydział Elektrotechniki, Automatyki, Informatyki i Inżynierii Biomedycznej</span>
+            <span class="sr-only">{{ t(UI_TRANSLATIONS.bigFooter.orgs.weaiibSr) }}</span>
           </NuxtLink>
 
-          <span v-if="$props.logoSize !== 'small'" class="text-lg">Wydział</span>
-          <span v-if="$props.logoSize !== 'small'" class="text-sm font-bold"> Elektrotechniki, </span>
-          <span v-if="$props.logoSize !== 'small'" class="text-sm font-bold"> Automatyki, Informatyki </span>
-          <span v-if="$props.logoSize !== 'small'" class="text-sm font-bold"> i Inżynierii Biomedycznej </span>
+          <span v-if="$props.logoSize !== 'small'" class="text-lg">{{
+            t(UI_TRANSLATIONS.bigFooter.orgs.weaiibTitle)
+          }}</span>
+          <span v-if="$props.logoSize !== 'small'" class="text-sm font-bold">
+            {{ t(UI_TRANSLATIONS.bigFooter.orgs.weaiibLine1) }}
+          </span>
+          <span v-if="$props.logoSize !== 'small'" class="text-sm font-bold">
+            {{ t(UI_TRANSLATIONS.bigFooter.orgs.weaiibLine2) }}
+          </span>
+          <span v-if="$props.logoSize !== 'small'" class="text-sm font-bold">
+            {{ t(UI_TRANSLATIONS.bigFooter.orgs.weaiibLine3) }}
+          </span>
         </span>
 
         <span class="flex flex-col items-center">
@@ -134,11 +146,15 @@ onMounted(() => {
             class="partner-logo"
             :style="`background-image: url('${imgPathPrefix}/logo/kair.jpg')`"
           >
-            <span class="sr-only">Katedra Automatyki i Robotyki</span>
+            <span class="sr-only">{{ t(UI_TRANSLATIONS.bigFooter.orgs.kairSr) }}</span>
           </NuxtLink>
 
-          <span v-if="$props.logoSize !== 'small'" class="text-lg">Katedra</span>
-          <span v-if="$props.logoSize !== 'small'" class="text-xl font-bold">Automatyki i Robotyki</span>
+          <span v-if="$props.logoSize !== 'small'" class="text-lg">{{
+            t(UI_TRANSLATIONS.bigFooter.orgs.kairTitle)
+          }}</span>
+          <span v-if="$props.logoSize !== 'small'" class="text-xl font-bold">{{
+            t(UI_TRANSLATIONS.bigFooter.orgs.kairName)
+          }}</span>
         </span>
 
         <span class="flex flex-col items-center">
@@ -149,11 +165,15 @@ onMounted(() => {
             class="partner-logo"
             :style="`background-image: url('${imgPathPrefix}/logo/integra.png')`"
           >
-            <span class="sr-only">Koło Naukowe INTEGRA</span>
+            <span class="sr-only">{{ t(UI_TRANSLATIONS.bigFooter.orgs.integraSr) }}</span>
           </NuxtLink>
 
-          <span v-if="$props.logoSize !== 'small'" class="text-lg">Koło Naukowe</span>
-          <span v-if="$props.logoSize !== 'small'" class="text-xl font-bold">INTEGRA</span>
+          <span v-if="$props.logoSize !== 'small'" class="text-lg">{{
+            t(UI_TRANSLATIONS.bigFooter.orgs.integraTitle)
+          }}</span>
+          <span v-if="$props.logoSize !== 'small'" class="text-xl font-bold">{{
+            t(UI_TRANSLATIONS.bigFooter.orgs.integraName)
+          }}</span>
         </span>
 
         <span class="flex flex-col items-center">
@@ -164,10 +184,12 @@ onMounted(() => {
             class="partner-logo"
             :style="`background-image: url('${imgPathPrefix}/logo/inuni.png')`"
           >
-            <span class="sr-only">Fundacja InUnI</span>
+            <span class="sr-only">{{ t(UI_TRANSLATIONS.bigFooter.orgs.inuniName) }}</span>
           </NuxtLink>
 
-          <span v-if="$props.logoSize !== 'small'" class="text-xl font-bold">Fundacja InUnI</span>
+          <span v-if="$props.logoSize !== 'small'" class="text-xl font-bold">{{
+            t(UI_TRANSLATIONS.bigFooter.orgs.inuniName)
+          }}</span>
         </span>
 
         <span class="flex flex-col items-center">
@@ -178,10 +200,12 @@ onMounted(() => {
             class="partner-logo"
             :style="`background-image: url('${imgPathPrefix}/logo/agh-drone-engineering.png')`"
           >
-            <span class="sr-only">AGH Drone Engineering</span>
+            <span class="sr-only">{{ t(UI_TRANSLATIONS.bigFooter.orgs.droneName) }}</span>
           </NuxtLink>
 
-          <span v-if="$props.logoSize !== 'small'" class="text-xl font-bold">AGH Drone Engineering</span>
+          <span v-if="$props.logoSize !== 'small'" class="text-xl font-bold">{{
+            t(UI_TRANSLATIONS.bigFooter.orgs.droneName)
+          }}</span>
         </span>
 
         <span class="flex flex-col items-center">
@@ -192,17 +216,19 @@ onMounted(() => {
             class="partner-logo"
             :style="`background-image: url('${imgPathPrefix}/logo/prg.svg')`"
           >
-            <span class="sr-only">Polish Robotics Group</span>
+            <span class="sr-only">{{ t(UI_TRANSLATIONS.bigFooter.orgs.prgName) }}</span>
           </NuxtLink>
 
-          <span v-if="$props.logoSize !== 'small'" class="text-xl font-bold">Polish Robotics Group</span>
+          <span v-if="$props.logoSize !== 'small'" class="text-xl font-bold">{{
+            t(UI_TRANSLATIONS.bigFooter.orgs.prgName)
+          }}</span>
         </span>
       </span>
     </div>
 
     <div v-for="(partnerList, type) in partners" :key="type">
       <div v-if="partnerList.length" class="flex flex-col items-center gap-8">
-        <div class="mt-6 primary-header">{{ TypeToDisplay[type as keyof typeof TypeToDisplay] }}</div>
+        <div class="mt-6 primary-header">{{ getPartnerTypeLabel(String(type)) }}</div>
 
         <span class="inline-flex flex-wrap justify-center gap-8">
           <span v-for="partner in partnerList" :key="partner.internalName" class="flex flex-col items-center">
@@ -225,7 +251,7 @@ onMounted(() => {
         </span>
       </div>
 
-      <div v-else class="-mt-8">Ładowanie...</div>
+      <div v-else class="-mt-8">{{ t(UI_TRANSLATIONS.bigFooter.loading) }}</div>
     </div>
   </div>
 </template>

@@ -57,22 +57,22 @@
 
         <nav
           class="inline-flex flex-wrap items-center justify-center gap-5 sm:gap-7 text-sm"
-          aria-label="Nawigacja w stopce"
+          :aria-label="t(UI_TRANSLATIONS.footer.navAria)"
         >
           <NuxtLink to="/blog/about" class="footer-link no-underline cursor-pointer transition-colors duration-200">
-            O nas
+            {{ t(UI_TRANSLATIONS.footer.about) }}
           </NuxtLink>
           <NuxtLink
             to="/blog/regulations"
             class="footer-link no-underline cursor-pointer transition-colors duration-200"
           >
-            Regulamin
+            {{ t(UI_TRANSLATIONS.footer.regulations) }}
           </NuxtLink>
           <NuxtLink to="/blog/contact" class="footer-link no-underline cursor-pointer transition-colors duration-200">
-            Kontakt
+            {{ t(UI_TRANSLATIONS.footer.contact) }}
           </NuxtLink>
           <NuxtLink to="/xillith" class="footer-link no-underline cursor-pointer transition-colors duration-200">
-            Admin panel
+            {{ t(UI_TRANSLATIONS.footer.adminPanel) }}
           </NuxtLink>
         </nav>
       </div>
@@ -81,6 +81,9 @@
 </template>
 
 <script setup lang="ts">
+import { UI_TRANSLATIONS } from '~/settings/i18n'
+
+const { t } = useLocale()
 const currentYear = new Date().getFullYear()
 </script>
 

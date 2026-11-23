@@ -5,7 +5,7 @@
         <NuxtLink
           to="/"
           class="linked-image-blue shrink-0 flex items-center no-underline"
-          aria-label="ROBOCOMP - Strona główna"
+          :aria-label="t(UI_TRANSLATIONS.header.homeAria)"
           @click="dropdownVisible = false"
         >
           <img
@@ -16,7 +16,7 @@
         </NuxtLink>
 
         <div class="hidden lg:flex items-center gap-8 xl:gap-10">
-          <nav class="flex items-center gap-6 xl:gap-9" aria-label="Główna nawigacja">
+          <nav class="flex items-center gap-6 xl:gap-9" :aria-label="t(UI_TRANSLATIONS.header.navAria)">
             <NuxtLink
               v-for="link in navLinks"
               :key="link.link"
@@ -28,17 +28,25 @@
             </NuxtLink>
           </nav>
 
-          <div class="flex flex-col items-center justify-center pl-2 leading-tight" aria-label="Wybór języka">
+          <div
+            class="flex flex-col items-center justify-center pl-2 leading-tight"
+            :aria-label="t(UI_TRANSLATIONS.header.langAria)"
+          >
             <button
               type="button"
-              class="header-lang-active text-sm font-medium tracking-wider leading-tight cursor-default"
-              aria-current="true"
+              class="text-sm font-medium tracking-wider leading-tight transition-colors duration-200"
+              :class="locale === 'pl' ? 'header-lang-active cursor-default' : 'header-lang-inactive cursor-pointer'"
+              :aria-current="locale === 'pl' ? 'true' : undefined"
+              @click="setLocale('pl')"
             >
               PL
             </button>
             <button
               type="button"
-              class="header-lang-inactive text-sm font-medium tracking-wider leading-tight cursor-default"
+              class="text-sm font-medium tracking-wider leading-tight transition-colors duration-200"
+              :class="locale === 'en' ? 'header-lang-active cursor-default' : 'header-lang-inactive cursor-pointer'"
+              :aria-current="locale === 'en' ? 'true' : undefined"
+              @click="setLocale('en')"
             >
               EN
             </button>
@@ -50,7 +58,7 @@
             type="button"
             class="header-menu-btn p-2 transition-colors duration-200"
             :aria-expanded="dropdownVisible"
-            aria-label="Otwórz menu nawigacji"
+            :aria-label="t(UI_TRANSLATIONS.header.openMenuAria)"
             @click="dropdownVisible = !dropdownVisible"
           >
             <lazy-client-only>
@@ -78,15 +86,23 @@
 
             <div class="w-3/4 border-t border-robocomp-dark-3 my-2"></div>
 
-            <div class="flex items-center justify-center gap-4 py-2" aria-label="Wybór języka">
+            <div class="flex items-center justify-center gap-4 py-2" :aria-label="t(UI_TRANSLATIONS.header.langAria)">
               <button
                 type="button"
-                class="header-lang-active text-sm font-medium tracking-wider cursor-default"
-                aria-current="true"
+                class="text-sm font-medium tracking-wider transition-colors duration-200"
+                :class="locale === 'pl' ? 'header-lang-active cursor-default' : 'header-lang-inactive cursor-pointer'"
+                :aria-current="locale === 'pl' ? 'true' : undefined"
+                @click="setLocale('pl')"
               >
                 PL
               </button>
-              <button type="button" class="header-lang-inactive text-sm font-medium tracking-wider cursor-default">
+              <button
+                type="button"
+                class="text-sm font-medium tracking-wider transition-colors duration-200"
+                :class="locale === 'en' ? 'header-lang-active cursor-default' : 'header-lang-inactive cursor-pointer'"
+                :aria-current="locale === 'en' ? 'true' : undefined"
+                @click="setLocale('en')"
+              >
                 EN
               </button>
             </div>
@@ -98,14 +114,18 @@
 </template>
 
 <script lang="ts" setup>
-const navLinks: { name: string; link: string }[] = [
-  { name: 'O\xA0Nas', link: '/blog/about' },
-  { name: 'Harmonogram', link: '/blog/agenda' },
-  { name: 'Partnerzy', link: '/blog/partners' },
-  { name: 'Kontakt', link: '/blog/contact' },
-  { name: 'Regulaminy', link: '/blog/regulations' },
-  { name: 'Rejestracja', link: '/registration' }
-]
+import { UI_TRANSLATIONS } from '~/settings/i18n'
+
+const { locale, setLocale, t } = useLocale()
+
+const navLinks = computed(() => [
+  { name: t(UI_TRANSLATIONS.header.nav.about), link: '/blog/about' },
+  { name: t(UI_TRANSLATIONS.header.nav.agenda), link: '/blog/agenda' },
+  { name: t(UI_TRANSLATIONS.header.nav.partners), link: '/blog/partners' },
+  { name: t(UI_TRANSLATIONS.header.nav.contact), link: '/blog/contact' },
+  { name: t(UI_TRANSLATIONS.header.nav.regulations), link: '/blog/regulations' },
+  { name: t(UI_TRANSLATIONS.header.nav.registration), link: '/registration' }
+])
 
 const route = useRoute()
 const dropdownVisible = ref(false)

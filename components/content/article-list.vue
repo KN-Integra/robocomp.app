@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { FwbPagination } from 'flowbite-vue'
 
+import { UI_TRANSLATIONS } from '~/settings/i18n'
+
 import type { Article } from '~/types'
+
+const { t } = useLocale()
 
 const $props = defineProps({
   parent: {
@@ -67,7 +71,7 @@ onMounted(() => {
 
 watch(error, (err) => {
   if (err) {
-    alert('Wystąpił błąd podczas pobierania artykułów. Spróbuj ponownie później.')
+    alert(t(UI_TRANSLATIONS.articles.fetchError))
   }
 })
 

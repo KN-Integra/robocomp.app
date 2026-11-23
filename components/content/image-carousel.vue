@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { UI_TRANSLATIONS } from '~/settings/i18n'
+
 import type ImageProp from '~/types/ImageProp'
+
+const { t } = useLocale()
 
 const $props = defineProps({
   images: {
@@ -102,7 +106,7 @@ function getImagePositionClass(index: number): string {
         <lazy-client-only>
           <fa-icon icon="fa-solid fa-chevron-left" class="w-5 h-5 text-white sm:w-6 sm:h-6" />
         </lazy-client-only>
-        <span class="sr-only">Previous</span>
+        <span class="sr-only">{{ t(UI_TRANSLATIONS.carousel.previous) }}</span>
       </span>
     </button>
 
@@ -118,7 +122,7 @@ function getImagePositionClass(index: number): string {
         <lazy-client-only>
           <fa-icon icon="fa-solid fa-chevron-right" class="w-5 h-5 text-white sm:w-6 sm:h-6" />
         </lazy-client-only>
-        <span class="sr-only">Next</span>
+        <span class="sr-only">{{ t(UI_TRANSLATIONS.carousel.next) }}</span>
       </span>
     </button>
   </div>
