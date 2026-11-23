@@ -47,7 +47,7 @@
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Akademia Górniczo-Hutnicza"
-              class="inline-flex items-center shrink-0 no-underline"
+              class="linked-image-white inline-flex items-center shrink-0 no-underline"
             >
               <img src="/logo/agh.jpg" alt="AGH" class="h-12 sm:h-14 w-auto object-contain select-none" />
             </NuxtLink>
@@ -59,7 +59,7 @@
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Koło Naukowe Integra"
-              class="inline-flex items-center shrink-0 no-underline"
+              class="linked-image-white inline-flex items-center shrink-0 no-underline"
             >
               <img
                 src="/logo/integra.png"

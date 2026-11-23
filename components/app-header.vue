@@ -4,7 +4,7 @@
       <div class="w-full h-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20 flex items-center justify-between gap-4">
         <NuxtLink
           to="/"
-          class="shrink-0 flex items-center no-underline"
+          class="linked-image-blue shrink-0 flex items-center no-underline"
           aria-label="ROBOCOMP - Strona główna"
           @click="dropdownVisible = false"
         >
@@ -102,6 +102,7 @@ const navLinks: { name: string; link: string }[] = [
   { name: 'O\xA0Nas', link: '/blog/about' },
   { name: 'Harmonogram', link: '/blog/agenda' },
   { name: 'Partnerzy', link: '/blog/partners' },
+  { name: 'Kontakt', link: '/blog/contact' },
   { name: 'Regulaminy', link: '/blog/regulations' },
   { name: 'Rejestracja', link: '/registration' }
 ]

@@ -118,3 +118,29 @@
 .markdown-content h2 br {
   @apply block sm:hidden;
 }
+
+.markdown-content a img {
+  box-shadow: 0 0 0 rgb(var(--robocomp-white) / 0%);
+  transition:
+    box-shadow 0.25s ease,
+    filter 0.25s ease,
+    transform 0.25s ease;
+}
+
+.markdown-content a:hover img,
+.markdown-content a:focus-visible img {
+  filter: brightness(1.06);
+  box-shadow:
+    0 0 18px rgb(var(--robocomp-white) / 65%),
+    0 0 36px rgb(var(--robocomp-white) / 30%);
+  transform: scale(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .markdown-content a img,
+  .markdown-content a:hover img,
+  .markdown-content a:focus-visible img {
+    transform: none;
+    transition: none;
+  }
+}

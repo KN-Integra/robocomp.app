@@ -147,11 +147,107 @@ h1 {
     @apply inline-flex justify-center;
     @apply bg-robocomp-white;
     @apply bg-center bg-no-repeat bg-contain bg-origin-content;
+
+    position: relative;
+    box-shadow: 0 0 0 rgb(var(--robocomp-white) / 0%);
+    transition:
+      box-shadow 0.25s ease,
+      filter 0.25s ease,
+      transform 0.25s ease;
+  }
+
+  .partner-logo:hover,
+  .partner-logo:focus-visible {
+    z-index: 10;
+    filter: brightness(1.06);
+    box-shadow:
+      0 0 18px rgb(var(--robocomp-white) / 65%),
+      0 0 36px rgb(var(--robocomp-white) / 30%);
+    transform: scale(1.05);
+  }
+
+  .partner-logo:active {
+    transform: scale(1.02);
+  }
+
+  .partner-logo:focus-visible {
+    outline: 2px solid rgb(var(--robocomp-blue));
+    outline-offset: 3px;
   }
 
   .small-logo .partner-logo {
-    @apply w-32; 
-    @apply p-4; 
+    @apply w-32;
+    @apply p-4;
+  }
+
+  .linked-image-white {
+    position: relative;
+    box-shadow: 0 0 0 rgb(var(--robocomp-white) / 0%);
+    transition:
+      box-shadow 0.25s ease,
+      filter 0.25s ease,
+      transform 0.25s ease;
+  }
+
+  .linked-image-white:hover,
+  .linked-image-white:focus-visible {
+    z-index: 10;
+    filter: brightness(1.06);
+    box-shadow:
+      0 0 18px rgb(var(--robocomp-white) / 65%),
+      0 0 36px rgb(var(--robocomp-white) / 30%);
+    transform: scale(1.05);
+  }
+
+  .linked-image-white:active {
+    transform: scale(1.02);
+  }
+
+  .linked-image-white:focus-visible {
+    outline: 2px solid rgb(var(--robocomp-white));
+    outline-offset: 3px;
+  }
+
+  .linked-image-blue {
+    position: relative;
+    transition:
+      filter 0.25s ease,
+      transform 0.25s ease;
+  }
+
+  .linked-image-blue:hover,
+  .linked-image-blue:focus-visible {
+    z-index: 10;
+    filter: brightness(1.08) drop-shadow(0 0 10px rgb(var(--robocomp-blue) / 65%))
+      drop-shadow(0 0 22px rgb(var(--robocomp-blue) / 35%));
+    transform: scale(1.05);
+  }
+
+  .linked-image-blue:active {
+    transform: scale(1.02);
+  }
+
+  .linked-image-blue:focus-visible {
+    outline: 2px solid rgb(var(--robocomp-white));
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .partner-logo,
+    .partner-logo:hover,
+    .partner-logo:focus-visible,
+    .partner-logo:active,
+    .linked-image-white,
+    .linked-image-white:hover,
+    .linked-image-white:focus-visible,
+    .linked-image-white:active,
+    .linked-image-blue,
+    .linked-image-blue:hover,
+    .linked-image-blue:focus-visible,
+    .linked-image-blue:active {
+      transform: none;
+      transition: none;
+    }
   }
 }
 
