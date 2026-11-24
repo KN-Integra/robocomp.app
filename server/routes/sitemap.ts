@@ -2,6 +2,7 @@ import { streamToPromise } from 'sitemap'
 import convert from 'xml-js'
 
 import checkForLocalhost from '@/helpers/checkForLocalhost'
+import { isExcludedFromSitemap } from '@/helpers/contentSnippets'
 import getSitemapStream from '@/helpers/getSitemapStream'
 
 import type { SitemapXML } from '@/types'
@@ -16,7 +17,7 @@ interface IPageMeta {
 
 export default defineEventHandler(async (event) => {
   setResponseHeaders(event, {
-    'content-type': 'application/json',
+    'content-type': 'application/json'
   })
 
   const docs = await serverQueryContent(event).find()
@@ -29,6 +30,10 @@ export default defineEventHandler(async (event) => {
     : `https://${event.node.req.headers.host}`
 
   docs.forEach((doc) => {
+    if (isExcludedFromSitemap(doc)) {
+      return
+    }
+
     const index = sitemapJSON.urlset.url.findIndex((url) => url.loc._text === `${hostname}${doc._path}`)
 
     if (index === -1) {
@@ -39,7 +44,7 @@ export default defineEventHandler(async (event) => {
 
     const { description, title, head, image } = doc
 
-    const meta = head.meta as IPageMeta[]
+    const meta = (head?.meta || []) as IPageMeta[]
 
     if (description) sitemapJSON.urlset.url[index].description = { _text: description }
     if (image) sitemapJSON.urlset.url[index].image = { _text: doc.image }

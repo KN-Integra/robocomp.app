@@ -24,7 +24,7 @@ useLocalizedContentHead(() => t(UI_TRANSLATIONS.meta.homeTitle))
         </template>
       </content-doc>
 
-      <BigFooter class="mt-8" logo-size="small" />
+      <PartnersSection class="mt-8" logo-size="small" />
     </main>
   </div>
 </template>

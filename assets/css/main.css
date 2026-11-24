@@ -37,7 +37,7 @@ a {
   @apply bg-transparent z-10;
 }
 
-.big-footer {
+.partners-section {
   @apply bg-transparent text-robocomp-white;
 
   color: rgb(var(--robocomp-white));

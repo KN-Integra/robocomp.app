@@ -103,8 +103,8 @@
   @apply mt-4 mb-2;
 }
 
-.markdown-content.docs-page .big-footer, 
-.markdown-content.partner-page .big-footer {
+.markdown-content.docs-page .partners-section, 
+.markdown-content.partner-page .partners-section {
   @apply bg-transparent;
 }
 

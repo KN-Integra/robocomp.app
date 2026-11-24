@@ -1,6 +1,7 @@
 import { SitemapStream } from 'sitemap'
 
 import checkForLocalhost from './checkForLocalhost'
+import { isExcludedFromSitemap } from './contentSnippets'
 
 // eslint-disable-next-line import/no-unresolved
 import { serverQueryContent } from '#content/server'
@@ -23,7 +24,7 @@ export default async function getSitemapStream(event: any) {
   })
 
   docs.forEach((doc) => {
-    if (doc._path === '/main_page') {
+    if (isExcludedFromSitemap(doc)) {
       return
     }
 

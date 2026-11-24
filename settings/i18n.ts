@@ -133,84 +133,10 @@ export const UI_TRANSLATIONS = {
       en: 'Time until the event:'
     }
   },
-  bigFooter: {
-    organizers: {
-      pl: 'Organizatorzy',
-      en: 'Organizers'
-    },
+  partnersSection: {
     loading: {
       pl: 'Ładowanie...',
       en: 'Loading...'
-    },
-    orgs: {
-      aghSr: {
-        pl: 'Akademia Górniczo-Hutnicza',
-        en: 'AGH University of Krakow'
-      },
-      aghLine1: {
-        pl: 'Akademia',
-        en: 'AGH University'
-      },
-      aghLine2: {
-        pl: 'Górniczo-Hutnicza',
-        en: 'of Krakow'
-      },
-      weaiibSr: {
-        pl: 'Wydział Elektrotechniki, Automatyki, Informatyki i Inżynierii Biomedycznej',
-        en: 'Faculty of Electrical Engineering, Automatics, Computer Science and Biomedical Engineering'
-      },
-      weaiibTitle: {
-        pl: 'Wydział',
-        en: 'Faculty of'
-      },
-      weaiibLine1: {
-        pl: 'Elektrotechniki,',
-        en: 'Electrical Engineering,'
-      },
-      weaiibLine2: {
-        pl: 'Automatyki, Informatyki',
-        en: 'Automatics, Computer Science'
-      },
-      weaiibLine3: {
-        pl: 'i Inżynierii Biomedycznej',
-        en: 'and Biomedical Engineering'
-      },
-      kairSr: {
-        pl: 'Katedra Automatyki i Robotyki',
-        en: 'Department of Automatic Control and Robotics'
-      },
-      kairTitle: {
-        pl: 'Katedra',
-        en: 'Department of'
-      },
-      kairName: {
-        pl: 'Automatyki i Robotyki',
-        en: 'Automatic Control and Robotics'
-      },
-      integraSr: {
-        pl: 'Koło Naukowe INTEGRA',
-        en: 'Integra Student Research Club'
-      },
-      integraTitle: {
-        pl: 'Koło Naukowe',
-        en: 'Student Research Club'
-      },
-      integraName: {
-        pl: 'INTEGRA',
-        en: 'INTEGRA'
-      },
-      inuniName: {
-        pl: 'Fundacja InUnI',
-        en: 'InUnI Foundation'
-      },
-      droneName: {
-        pl: 'AGH Drone Engineering',
-        en: 'AGH Drone Engineering'
-      },
-      prgName: {
-        pl: 'Polish Robotics Group',
-        en: 'Polish Robotics Group'
-      }
     },
     partnerTypes: {
       gold: {
