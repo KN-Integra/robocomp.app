@@ -16,11 +16,17 @@
         </NuxtLink>
 
         <div class="hidden lg:flex items-center gap-8 xl:gap-10">
-          <nav class="flex items-center gap-6 xl:gap-9" :aria-label="t(UI_TRANSLATIONS.header.navAria)">
+          <nav
+            v-if="navLinks.length"
+            class="flex items-center gap-6 xl:gap-9"
+            :aria-label="t(UI_TRANSLATIONS.header.navAria)"
+          >
             <NuxtLink
-              v-for="link in navLinks"
-              :key="link.link"
+              v-for="(link, index) in navLinks"
+              :key="`${index}-${link.link}`"
               :to="link.link"
+              :target="link.external ? '_blank' : undefined"
+              :rel="link.external ? 'noopener noreferrer' : undefined"
               class="header-nav-link no-underline whitespace-nowrap text-base font-normal tracking-wide transition-colors duration-200"
               :class="isLinkActive(link.link) ? 'header-nav-link-active' : ''"
             >
@@ -74,9 +80,11 @@
             class="bg-robocomp-dark-1/95 border-t border-robocomp-dark-3 shadow-lg flex flex-col items-center py-4 gap-1 max-h-[calc(100vh_-_5rem)] overflow-y-auto"
           >
             <NuxtLink
-              v-for="link in navLinks"
-              :key="link.link"
+              v-for="(link, index) in navLinks"
+              :key="`${index}-${link.link}`"
               :to="link.link"
+              :target="link.external ? '_blank' : undefined"
+              :rel="link.external ? 'noopener noreferrer' : undefined"
               class="header-nav-link w-full py-3 px-6 text-center no-underline text-base font-normal tracking-wide transition-colors duration-200 hover:bg-robocomp-dark-2"
               :class="isLinkActive(link.link) ? 'header-nav-link-active bg-robocomp-dark-2' : ''"
               @click="dropdownVisible = false"
@@ -84,7 +92,7 @@
               {{ link.name }}
             </NuxtLink>
 
-            <div class="w-3/4 border-t border-robocomp-dark-3 my-2"></div>
+            <div v-if="navLinks.length" class="w-3/4 border-t border-robocomp-dark-3 my-2"></div>
 
             <div class="flex items-center justify-center gap-4 py-2" :aria-label="t(UI_TRANSLATIONS.header.langAria)">
               <button
@@ -114,24 +122,27 @@
 </template>
 
 <script lang="ts" setup>
+import { DEFAULT_NAVIGATION, isNavigationPathActive } from '~/helpers/navigation'
 import { UI_TRANSLATIONS } from '~/settings/i18n'
 
-const { locale, setLocale, t } = useLocale()
+import type { NavigationPreferences } from '~/helpers/navigation'
 
-const navLinks = computed(() => [
-  { name: t(UI_TRANSLATIONS.header.nav.about), link: '/blog/about' },
-  { name: t(UI_TRANSLATIONS.header.nav.agenda), link: '/blog/agenda' },
-  { name: t(UI_TRANSLATIONS.header.nav.partners), link: '/blog/partners' },
-  { name: t(UI_TRANSLATIONS.header.nav.contact), link: '/blog/contact' },
-  { name: t(UI_TRANSLATIONS.header.nav.regulations), link: '/blog/regulations' },
-  { name: t(UI_TRANSLATIONS.header.nav.registration), link: '/registration' }
-])
+const { locale, setLocale, t } = useLocale()
+const navigation = useState<NavigationPreferences>('robocomp-navigation', () => DEFAULT_NAVIGATION)
+
+const navLinks = computed(() =>
+  navigation.value.header.map((item) => ({
+    name: t(item.label),
+    link: item.path,
+    external: item.external
+  }))
+)
 
 const route = useRoute()
 const dropdownVisible = ref(false)
 
 function isLinkActive(path: string): boolean {
-  return route.path === path || route.path.startsWith(`${path}/`)
+  return isNavigationPathActive(path, route.path)
 }
 
 watch(

@@ -144,3 +144,95 @@
     transition: none;
   }
 }
+
+.markdown-content .partner-cta-snippet {
+  @apply grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-center w-full;
+
+  margin-top: 1rem;
+  padding: 0;
+  background-color: transparent;
+}
+
+.markdown-content .partner-cta-question {
+  @apply text-left;
+}
+
+.markdown-content .partner-cta-snippet p.partner-cta-subtitle {
+  @apply text-xl md:text-2xl font-semibold;
+
+  margin: 0 0 0.75rem;
+  text-align: left;
+  color: rgb(var(--robocomp-blue));
+}
+
+.markdown-content .partner-cta-snippet p.partner-cta-lead {
+  @apply text-base;
+
+  margin: 0;
+  text-align: left;
+  color: rgb(var(--robocomp-light-1));
+}
+
+.markdown-content .partner-cta-contact {
+  @apply border-t pt-6 md:border-t-0 md:pt-0 md:border-l md:pl-8 text-left;
+
+  border-color: rgb(var(--robocomp-blue) / 35%);
+}
+
+.markdown-content .partner-cta-snippet p.partner-cta-contact-heading {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  color: rgb(var(--robocomp-blue));
+}
+
+.markdown-content .partner-cta-snippet ul.partner-cta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.markdown-content .partner-cta-snippet ul.partner-cta-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.markdown-content .partner-cta-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgb(var(--robocomp-light-2));
+}
+
+.markdown-content .partner-cta-value {
+  font-size: 1rem;
+  font-weight: 600;
+  word-break: break-word;
+  color: rgb(var(--robocomp-white));
+}
+
+.markdown-content a.partner-cta-value {
+  width: fit-content;
+  color: rgb(var(--robocomp-white));
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--robocomp-blue) / 60%);
+  text-underline-offset: 3px;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
+}
+
+.markdown-content a.partner-cta-value:hover,
+.markdown-content a.partner-cta-value:focus-visible {
+  color: rgb(var(--robocomp-blue));
+  text-decoration-color: rgb(var(--robocomp-blue));
+}

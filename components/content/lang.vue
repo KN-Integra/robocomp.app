@@ -27,8 +27,8 @@ const inlineText = computed(() =>
   )
 )
 
-const isPolishOnly = computed(() => props.pl === true || (props.pl === '' && props.en === undefined))
-const isEnglishOnly = computed(() => props.en === true || (props.en === '' && props.pl === undefined))
+const isPolishOnly = computed(() => (props.pl === true || props.pl === '') && !props.en && props.en !== '')
+const isEnglishOnly = computed(() => (props.en === true || props.en === '') && !props.pl && props.pl !== '')
 
 const showDefaultSlot = computed(
   () => (isPolishOnly.value && locale.value === 'pl') || (isEnglishOnly.value && locale.value === 'en')

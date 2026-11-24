@@ -56,23 +56,19 @@
         </div>
 
         <nav
+          v-if="footerLinks.length"
           class="inline-flex flex-wrap items-center justify-center gap-5 sm:gap-7 text-sm"
           :aria-label="t(UI_TRANSLATIONS.footer.navAria)"
         >
-          <NuxtLink to="/blog/about" class="footer-link no-underline cursor-pointer transition-colors duration-200">
-            {{ t(UI_TRANSLATIONS.footer.about) }}
-          </NuxtLink>
           <NuxtLink
-            to="/blog/regulations"
+            v-for="(link, index) in footerLinks"
+            :key="`${index}-${link.link}`"
+            :to="link.link"
+            :target="link.external ? '_blank' : undefined"
+            :rel="link.external ? 'noopener noreferrer' : undefined"
             class="footer-link no-underline cursor-pointer transition-colors duration-200"
           >
-            {{ t(UI_TRANSLATIONS.footer.regulations) }}
-          </NuxtLink>
-          <NuxtLink to="/blog/contact" class="footer-link no-underline cursor-pointer transition-colors duration-200">
-            {{ t(UI_TRANSLATIONS.footer.contact) }}
-          </NuxtLink>
-          <NuxtLink to="/xillith" class="footer-link no-underline cursor-pointer transition-colors duration-200">
-            {{ t(UI_TRANSLATIONS.footer.adminPanel) }}
+            {{ link.name }}
           </NuxtLink>
         </nav>
       </div>
@@ -81,10 +77,22 @@
 </template>
 
 <script setup lang="ts">
+import { DEFAULT_NAVIGATION } from '~/helpers/navigation'
 import { UI_TRANSLATIONS } from '~/settings/i18n'
 
+import type { NavigationPreferences } from '~/helpers/navigation'
+
 const { t } = useLocale()
+const navigation = useState<NavigationPreferences>('robocomp-navigation', () => DEFAULT_NAVIGATION)
 const currentYear = new Date().getFullYear()
+
+const footerLinks = computed(() =>
+  navigation.value.footer.map((item) => ({
+    name: t(item.label),
+    link: item.path,
+    external: item.external
+  }))
+)
 </script>
 
 <style>
