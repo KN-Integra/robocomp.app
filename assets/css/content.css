@@ -236,3 +236,78 @@
   color: rgb(var(--robocomp-blue));
   text-decoration-color: rgb(var(--robocomp-blue));
 }
+
+.markdown-content main:has(.about-wide-block) {
+  max-width: min(1200px, 100%);
+}
+
+.markdown-content main:has(.about-wide-block) h1:not(:first-child) {
+  margin-top: 3rem;
+}
+
+.markdown-content a.category-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background-color: rgb(var(--robocomp-blue));
+  border: 1px solid rgb(var(--robocomp-blue));
+  border-radius: 0;
+  color: rgb(var(--robocomp-white));
+  text-decoration: none;
+  text-align: center;
+  line-height: 1.25;
+  box-shadow: 0 0 12px rgb(var(--robocomp-blue) / 28%);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease,
+    transform 0.25s ease;
+}
+
+.markdown-content a.category-action-btn:hover {
+  filter: brightness(1.08);
+  color: rgb(var(--robocomp-white));
+  box-shadow:
+    0 0 18px rgb(var(--robocomp-blue) / 65%),
+    0 0 36px rgb(var(--robocomp-blue) / 30%);
+  transform: translateY(-1px);
+}
+
+.markdown-content a.category-action-btn:active {
+  transform: translateY(0);
+}
+
+.markdown-content a.category-action-btn:focus-visible {
+  outline: 2px solid rgb(var(--robocomp-white));
+  outline-offset: 3px;
+}
+
+.markdown-content .category-photo-frame {
+  box-shadow: 0 0 0 rgb(var(--robocomp-white) / 0%);
+  transition:
+    box-shadow 0.25s ease,
+    filter 0.25s ease,
+    transform 0.25s ease;
+}
+
+.markdown-content .category-photo-frame:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    0 0 18px rgb(var(--robocomp-white) / 65%),
+    0 0 36px rgb(var(--robocomp-white) / 30%);
+  transform: scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .markdown-content a.category-action-btn,
+  .markdown-content a.category-action-btn:hover,
+  .markdown-content .category-photo-frame,
+  .markdown-content .category-photo-frame:hover {
+    transform: none;
+    transition: none;
+  }
+}

@@ -213,6 +213,36 @@ export const UI_TRANSLATIONS = {
       en: 'Last modified:'
     }
   },
+  about: {
+    socialAria: {
+      pl: 'Media społecznościowe',
+      en: 'Social media'
+    },
+    comingSoon: {
+      pl: 'Wkrótce',
+      en: 'Coming soon'
+    },
+    downloadRegulations: {
+      pl: 'Pobierz regulamin',
+      en: 'Download regulations'
+    },
+    viewRegulations: {
+      pl: 'Zobacz regulaminy',
+      en: 'View regulations'
+    },
+    editionSelectorAria: {
+      pl: 'Wybierz edycję',
+      en: 'Select edition'
+    },
+    editionLabel: {
+      pl: 'Edycja {year}',
+      en: 'Edition {year}'
+    },
+    statsUnavailable: {
+      pl: 'Statystyki dla tej edycji są chwilowo niedostępne.',
+      en: 'Statistics for this edition are currently unavailable.'
+    }
+  },
   widgets: {
     loading: {
       pl: 'Ładowanie...',

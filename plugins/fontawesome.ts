@@ -2,7 +2,10 @@ import { library, config } from '@fortawesome/fontawesome-svg-core'
 import { faInstagram, faLinkedin, faSquareFacebook } from '@fortawesome/free-brands-svg-icons'
 import { faSun, faEye, faEyeSlash, faCalendar, faSquare, faIdCard } from '@fortawesome/free-regular-svg-icons'
 import {
+  faArrowUpRightFromSquare,
   faBars,
+  faDownload,
+  faGlobe,
   faMoon,
   faSignOutAlt,
   faGaugeSimpleHigh,
@@ -26,6 +29,9 @@ library.add(faSquareFacebook, faInstagram, faLinkedin)
 library.add(faSun, faEye, faEyeSlash, faCalendar, faSquare, faIdCard)
 // Solid icons
 library.add(
+  faArrowUpRightFromSquare,
+  faDownload,
+  faGlobe,
   faMoon,
   faBars,
   faSignOutAlt,

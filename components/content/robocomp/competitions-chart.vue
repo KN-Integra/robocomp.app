@@ -8,8 +8,16 @@ import { UI_TRANSLATIONS } from '~/settings/i18n'
 import type { StatsResponse } from '~/server/api/stats/index.get'
 import type { Dataset } from '~/types'
 
+const props = defineProps<{
+  year?: string | number
+}>()
+
 const $route = useRoute()
 const { locale, t } = useLocale()
+
+const effectiveYear = computed(() =>
+  props.year ? String(props.year) : String($route.params.year || new Date().getFullYear())
+)
 
 const key = ref((Math.random() * 10).toString())
 
@@ -21,37 +29,50 @@ const chartData = ref({
 const chartOptions = computed(() => createCompetitionsChartOptions(locale.value))
 const chartKey = computed(() => `${key.value}-${locale.value}`)
 
-const { status } = useLazyAsyncData('competitions-chart', async () => {
-  if (import.meta.server) {
-    return null
-  }
-
-  const response = await $fetch<StatsResponse>('/api/stats', {
-    query: {
-      types: ['competitions'],
-      year: $route.params.year || new Date().getFullYear().toString()
+const { status } = useLazyAsyncData(
+  'competitions-chart',
+  async () => {
+    if (import.meta.server) {
+      return null
     }
-  })
 
-  if (response instanceof H3Error || !response.data) {
-    return null
-  }
+    try {
+      const response = await $fetch<StatsResponse>('/api/stats', {
+        query: {
+          types: ['competitions'],
+          year: effectiveYear.value
+        }
+      })
 
-  const {
-    data: { competitions }
-  } = response
+      if (response instanceof H3Error || !response.data) {
+        chartData.value.labels = []
+        chartData.value.datasets = []
+        return null
+      }
 
-  const labels = competitions?.map((result) => result.competition) || []
-  const datasets = {
-    data: competitions?.map((result) => Number(result.count)) || [],
-    backgroundColor: competitions?.map((result) => result.color || '#000000') || []
-  }
+      const {
+        data: { competitions }
+      } = response
 
-  chartData.value.labels = labels
-  chartData.value.datasets = [datasets as unknown as Dataset]
+      const labels = competitions?.map((result) => result.competition) || []
+      const datasets = {
+        data: competitions?.map((result) => Number(result.count)) || [],
+        backgroundColor: competitions?.map((result) => result.color || '#000000') || []
+      }
 
-  key.value = (Math.random() * 10).toString()
-})
+      chartData.value.labels = labels
+      chartData.value.datasets = labels.length > 0 ? [datasets as unknown as Dataset] : []
+
+      key.value = `${effectiveYear.value}-${Math.random() * 10}`
+      return response
+    } catch {
+      chartData.value.labels = []
+      chartData.value.datasets = []
+      return null
+    }
+  },
+  { watch: [effectiveYear] }
+)
 
 onBeforeMount(() => {
   const interval = setInterval(() => {
@@ -68,7 +89,7 @@ onBeforeMount(() => {
   <div>
     <span v-if="status === 'pending'">{{ t(UI_TRANSLATIONS.widgets.loading) }}</span>
 
-    <div :key="chartKey" class="h-[15rem] sm:h-[calc(100vh_-_35.5rem)] px-4">
+    <div v-if="chartData.labels.length > 0" :key="chartKey" class="h-[15rem] sm:h-[calc(100vh_-_35.5rem)] px-4">
       <lazy-client-only>
         <!-- @vue-expect-error: VueChartJs is not typed properly -->
         <Chart :id="chartKey" :options="chartOptions" :data="chartData" type="doughnut" />
