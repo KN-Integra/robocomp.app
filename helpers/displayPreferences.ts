@@ -6,14 +6,27 @@ export interface HeroCursorHexPreferences {
   animationDurationSeconds: number
 }
 
+export interface HeroPhotoShowcasePreferences {
+  initialDelaySeconds: number
+  visibleDurationSeconds: number
+  closedDurationSeconds: number
+  transitionDurationSeconds: number
+}
+
 export interface HexagonsDisplayPreferences {
   animationDurationSeconds: number
   togglesPerSecond: number
   heroCursor: HeroCursorHexPreferences
+  heroPhotoShowcase: HeroPhotoShowcasePreferences
+}
+
+export interface OrganizersCarouselDisplayPreferences {
+  scrollSpeedPxPerSecond: number
 }
 
 export interface DisplayPreferences {
   hexagons: HexagonsDisplayPreferences
+  organizersCarousel: OrganizersCarouselDisplayPreferences
 }
 
 export const FALLBACK_DISPLAY_PREFERENCES: DisplayPreferences = {
@@ -24,7 +37,16 @@ export const FALLBACK_DISPLAY_PREFERENCES: DisplayPreferences = {
       minRadius: 2,
       maxRadius: 4,
       animationDurationSeconds: 0.8
+    },
+    heroPhotoShowcase: {
+      initialDelaySeconds: 1.2,
+      visibleDurationSeconds: 6,
+      closedDurationSeconds: 2,
+      transitionDurationSeconds: 1.2
     }
+  },
+  organizersCarousel: {
+    scrollSpeedPxPerSecond: 55
   }
 }
 
@@ -67,16 +89,89 @@ function normalizeHeroCursorPreferences(
   }
 }
 
+function normalizeHeroPhotoShowcasePreferences(
+  rawShowcase: unknown,
+  fallback: HeroPhotoShowcasePreferences
+): HeroPhotoShowcasePreferences {
+  const section = isRecord(rawShowcase) ? rawShowcase : undefined
+  return {
+    initialDelaySeconds: normalizeClampedNumber(section?.initialDelaySeconds, fallback.initialDelaySeconds, 0, 60),
+    visibleDurationSeconds: normalizeClampedNumber(
+      section?.visibleDurationSeconds,
+      fallback.visibleDurationSeconds,
+      0,
+      120
+    ),
+    closedDurationSeconds: normalizeClampedNumber(
+      section?.closedDurationSeconds,
+      fallback.closedDurationSeconds,
+      0,
+      120
+    ),
+    transitionDurationSeconds: normalizeClampedNumber(
+      section?.transitionDurationSeconds,
+      fallback.transitionDurationSeconds,
+      0,
+      30
+    )
+  }
+}
+
+function normalizeOrganizersCarouselPreferences(
+  rawSection: unknown,
+  fallback: OrganizersCarouselDisplayPreferences
+): OrganizersCarouselDisplayPreferences {
+  const section = isRecord(rawSection) ? rawSection : undefined
+  return {
+    scrollSpeedPxPerSecond: normalizeClampedNumber(
+      section?.scrollSpeedPxPerSecond,
+      fallback.scrollSpeedPxPerSecond,
+      0,
+      500
+    )
+  }
+}
+
+function resolveFallbackPreferences(fallback: unknown): DisplayPreferences {
+  const rawHexagons = isRecord(fallback) && isRecord(fallback.hexagons) ? fallback.hexagons : undefined
+  const rawOrganizersCarousel =
+    isRecord(fallback) && isRecord(fallback.organizersCarousel) ? fallback.organizersCarousel : undefined
+  const baseHexagons = FALLBACK_DISPLAY_PREFERENCES.hexagons
+  const baseOrganizersCarousel = FALLBACK_DISPLAY_PREFERENCES.organizersCarousel
+
+  return {
+    hexagons: {
+      animationDurationSeconds: normalizeClampedNumber(
+        rawHexagons?.animationDurationSeconds,
+        baseHexagons.animationDurationSeconds,
+        0,
+        30
+      ),
+      togglesPerSecond: normalizeClampedNumber(rawHexagons?.togglesPerSecond, baseHexagons.togglesPerSecond, 0, 60),
+      heroCursor: normalizeHeroCursorPreferences(rawHexagons?.heroCursor, baseHexagons.heroCursor),
+      heroPhotoShowcase: normalizeHeroPhotoShowcasePreferences(
+        rawHexagons?.heroPhotoShowcase,
+        baseHexagons.heroPhotoShowcase
+      )
+    },
+    organizersCarousel: normalizeOrganizersCarouselPreferences(rawOrganizersCarousel, baseOrganizersCarousel)
+  }
+}
+
 export function normalizeDisplayPreferences(
   raw: unknown,
   fallback: DisplayPreferences = FALLBACK_DISPLAY_PREFERENCES
 ): DisplayPreferences {
+  const safeFallback = resolveFallbackPreferences(fallback)
+
   if (!isRecord(raw)) {
     return {
       hexagons: {
-        ...fallback.hexagons,
-        heroCursor: { ...fallback.hexagons.heroCursor }
-      }
+        ...safeFallback.hexagons,
+        heroCursor: { ...safeFallback.hexagons.heroCursor },
+        heroPhotoShowcase: { ...safeFallback.hexagons.heroPhotoShowcase }
+      },
+      organizersCarousel: { ...safeFallback.organizersCarousel }
     }
   }
 
@@ -84,13 +179,24 @@ export function normalizeDisplayPreferences(
   const rawDuration = hexagonsSection?.animationDurationSeconds ?? raw.animationDurationSeconds
   const rawTogglesPerSecond = hexagonsSection?.togglesPerSecond ?? raw.togglesPerSecond
   const rawHeroCursor = hexagonsSection?.heroCursor ?? raw.heroCursor
+  const rawHeroPhotoShowcase = hexagonsSection?.heroPhotoShowcase ?? raw.heroPhotoShowcase
 
   return {
     hexagons: {
-      animationDurationSeconds: normalizeClampedNumber(rawDuration, fallback.hexagons.animationDurationSeconds, 0, 30),
-      togglesPerSecond: normalizeClampedNumber(rawTogglesPerSecond, fallback.hexagons.togglesPerSecond, 0, 60),
-      heroCursor: normalizeHeroCursorPreferences(rawHeroCursor, fallback.hexagons.heroCursor)
-    }
+      animationDurationSeconds: normalizeClampedNumber(
+        rawDuration,
+        safeFallback.hexagons.animationDurationSeconds,
+        0,
+        30
+      ),
+      togglesPerSecond: normalizeClampedNumber(rawTogglesPerSecond, safeFallback.hexagons.togglesPerSecond, 0, 60),
+      heroCursor: normalizeHeroCursorPreferences(rawHeroCursor, safeFallback.hexagons.heroCursor),
+      heroPhotoShowcase: normalizeHeroPhotoShowcasePreferences(
+        rawHeroPhotoShowcase,
+        safeFallback.hexagons.heroPhotoShowcase
+      )
+    },
+    organizersCarousel: normalizeOrganizersCarouselPreferences(raw.organizersCarousel, safeFallback.organizersCarousel)
   }
 }
 
@@ -100,10 +206,12 @@ export const DEFAULT_DISPLAY_PREFERENCES: DisplayPreferences = normalizeDisplayP
 )
 
 export function buildDisplayCss(preferences: DisplayPreferences): string {
+  const safe = normalizeDisplayPreferences(preferences, FALLBACK_DISPLAY_PREFERENCES)
+
   return [
     'html:root {',
-    `--robocomp-hex-duration: ${preferences.hexagons.animationDurationSeconds}s;`,
-    `--robocomp-hero-cursor-hex-duration: ${preferences.hexagons.heroCursor.animationDurationSeconds}s;`,
+    `--robocomp-hex-duration: ${safe.hexagons.animationDurationSeconds}s;`,
+    `--robocomp-hero-cursor-hex-duration: ${safe.hexagons.heroCursor.animationDurationSeconds}s;`,
     '}'
   ].join(' ')
 }

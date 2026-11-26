@@ -17,21 +17,25 @@ import {
   HERO_FRINGE_ANIMATION_DURATION_MS,
   HERO_UNIT_HEX_VERTICES,
   clearHeroCursor,
+  closeHeroPhotoWindow,
   computeHeroGridDimensions,
   createHeroHexFieldState,
   getCellVisualState,
   getHeroCellCenter,
   getHeroHexProfile,
   hasActiveAnimations,
+  openHeroPhotoWindow,
   pickNextFringeToggle,
+  repositionOpenShowcaseWindow,
   resizeHeroHexFieldState,
   tickCursorEdge,
+  tickShowcaseEdge,
   updateHeroCursor
 } from '~/helpers/heroHexGrid'
 
 import type { DisplayPreferences, HeroCursorHexPreferences } from '@/helpers/displayPreferences'
 import type { SitePalette } from '@/helpers/palette'
-import type { HeroCursorConfig, HeroHexFieldState } from '~/helpers/heroHexGrid'
+import type { HeroCursorConfig, HeroHexFieldState, HeroPhotoWindowRect } from '~/helpers/heroHexGrid'
 
 const HERO_GRID_SEED = 614657
 
@@ -41,12 +45,22 @@ const FALLBACK_HERO_CURSOR: HeroCursorHexPreferences = {
   animationDurationSeconds: 0.8
 }
 
-const props = defineProps<{
-  heroHeight: number
-  cursorX: number | null
-  cursorY: number | null
-  cursorActive: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    heroHeight: number
+    cursorX: number | null
+    cursorY: number | null
+    cursorActive: boolean
+    photoRect?: HeroPhotoWindowRect | null
+    photoWindowOpen?: boolean
+    photoTransitionMs?: number
+  }>(),
+  {
+    photoRect: null,
+    photoWindowOpen: false,
+    photoTransitionMs: 1200
+  }
+)
 
 const displayPreferences = useState<DisplayPreferences>('robocomp-display', () => DEFAULT_DISPLAY_PREFERENCES)
 const palette = useState<SitePalette>('robocomp-palette', () => DEFAULT_PALETTE)
@@ -64,6 +78,7 @@ let fillRgb = '18, 19, 21'
 
 let fringeTimerId: ReturnType<typeof setTimeout> | null = null
 let cursorTimerId: ReturnType<typeof setTimeout> | null = null
+let showcaseTimerId: ReturnType<typeof setTimeout> | null = null
 let rafId: number | null = null
 let resizeObserver: ResizeObserver | null = null
 let mutationObserver: MutationObserver | null = null
@@ -319,6 +334,75 @@ function scheduleNextCursorTick(): void {
   }, delay)
 }
 
+function stopShowcaseTimer(): void {
+  if (showcaseTimerId !== null) {
+    clearTimeout(showcaseTimerId)
+    showcaseTimerId = null
+  }
+}
+
+function scheduleNextShowcaseTick(): void {
+  stopShowcaseTimer()
+
+  if (!fieldState || !props.photoWindowOpen || !props.photoRect || isPaused()) {
+    return
+  }
+
+  const { togglesPerSecond } = getHexPrefs()
+  const baseCadenceMs = togglesPerSecond > 0 ? Math.max(140, Math.min(420, Math.round(1400 / togglesPerSecond))) : 280
+  const delay = Math.round(baseCadenceMs * (0.85 + Math.random() * 0.3))
+
+  showcaseTimerId = setTimeout(() => {
+    showcaseTimerId = null
+    if (!fieldState || !props.photoWindowOpen || !props.photoRect || isPaused()) {
+      return
+    }
+    const now = performance.now()
+    const { fringeDurationMs } = getHexPrefs()
+    if (tickShowcaseEdge(fieldState, now, Math.random, fringeDurationMs)) {
+      ensureAnimating()
+    }
+    scheduleNextShowcaseTick()
+  }, delay)
+}
+
+function isSamePhotoRect(a: HeroPhotoWindowRect | null, b: HeroPhotoWindowRect | null): boolean {
+  if (a === b) {
+    return true
+  }
+  if (!a || !b) {
+    return false
+  }
+  return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
+}
+
+function syncShowcaseFromProps(prevOpen: boolean, prevRect: HeroPhotoWindowRect | null, immediate = false): void {
+  if (!fieldState) {
+    return
+  }
+  const now = performance.now()
+  const nextOpen = Boolean(props.photoWindowOpen && props.photoRect)
+  const durationMs = immediate || isReducedMotion() ? 0 : Math.max(0, Math.round(props.photoTransitionMs))
+
+  if (nextOpen && props.photoRect) {
+    if (!prevOpen || !fieldState.showcaseOpen) {
+      openHeroPhotoWindow(fieldState, props.photoRect, durationMs, now, Math.random)
+      ensureAnimating()
+    } else if (!isSamePhotoRect(prevRect, props.photoRect)) {
+      repositionOpenShowcaseWindow(fieldState, props.photoRect, now, Math.random)
+      ensureAnimating()
+    }
+    scheduleNextShowcaseTick()
+    return
+  }
+
+  stopShowcaseTimer()
+  if (prevOpen || fieldState.showcaseOpen) {
+    closeHeroPhotoWindow(fieldState, durationMs, now, Math.random)
+    ensureAnimating()
+  }
+}
+
 function syncCursorFromProps(): void {
   if (!fieldState) {
     return
@@ -396,6 +480,10 @@ function syncGridSize(): void {
     updateHeroCursor(fieldState, props.cursorX, props.cursorY, resizeCursorPrefs, now, Math.random)
   }
 
+  if (didRecreateAfterInit && props.photoWindowOpen && props.photoRect) {
+    openHeroPhotoWindow(fieldState, props.photoRect, 0, now, Math.random)
+  }
+
   renderFrame(now)
   ensureAnimating()
 }
@@ -410,6 +498,9 @@ function handleResize(): void {
     if (props.cursorActive && cursorTimerId === null) {
       scheduleNextCursorTick()
     }
+    if (props.photoWindowOpen && props.photoRect && showcaseTimerId === null) {
+      scheduleNextShowcaseTick()
+    }
   }
 }
 
@@ -417,12 +508,16 @@ function handleVisibilityChange(): void {
   if (document.visibilityState === 'hidden') {
     stopFringeTimer()
     stopCursorTimer()
+    stopShowcaseTimer()
     stopRaf()
   } else {
     refreshPaletteColor()
     scheduleNextFringeTick()
     if (props.cursorActive) {
       scheduleNextCursorTick()
+    }
+    if (props.photoWindowOpen && props.photoRect) {
+      scheduleNextShowcaseTick()
     }
     ensureAnimating()
   }
@@ -432,6 +527,7 @@ function handleReducedMotionChange(): void {
   if (isReducedMotion()) {
     stopFringeTimer()
     stopCursorTimer()
+    stopShowcaseTimer()
     stopRaf()
     if (fieldState) {
       const now = performance.now()
@@ -439,12 +535,18 @@ function handleReducedMotionChange(): void {
       if (props.cursorActive && props.cursorX !== null && props.cursorY !== null) {
         updateHeroCursor(fieldState, props.cursorX, props.cursorY, cursorPrefs, now, Math.random)
       }
+      if (props.photoWindowOpen && props.photoRect) {
+        openHeroPhotoWindow(fieldState, props.photoRect, 0, now, Math.random)
+      }
       renderFrame(now)
     }
   } else {
     scheduleNextFringeTick()
     if (props.cursorActive) {
       scheduleNextCursorTick()
+    }
+    if (props.photoWindowOpen && props.photoRect) {
+      scheduleNextShowcaseTick()
     }
     ensureAnimating()
   }
@@ -454,6 +556,14 @@ watch(
   [() => props.cursorX, () => props.cursorY, () => props.cursorActive],
   () => {
     syncCursorFromProps()
+  },
+  { flush: 'post' }
+)
+
+watch(
+  [() => props.photoWindowOpen, () => props.photoRect],
+  ([_nextOpen, _nextRect], [prevOpen, prevRect]) => {
+    syncShowcaseFromProps(Boolean(prevOpen), prevRect ?? null)
   },
   { flush: 'post' }
 )
@@ -496,6 +606,7 @@ onMounted(() => {
   refreshPaletteColor()
   syncGridSize()
   syncCursorFromProps()
+  syncShowcaseFromProps(false, null, isReducedMotion())
   scheduleNextFringeTick()
 
   const container = containerRef.value
@@ -531,6 +642,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   stopFringeTimer()
   stopCursorTimer()
+  stopShowcaseTimer()
   stopRaf()
   resizeObserver?.disconnect()
   resizeObserver = null

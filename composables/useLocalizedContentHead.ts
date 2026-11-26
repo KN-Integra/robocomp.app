@@ -33,11 +33,15 @@ interface ContentDocumentLike {
  * reactively based on the active locale, with bidirectional PL <-> EN fallback.
  */
 export function useLocalizedContentHead(fallbackTitle?: () => string): void {
-  const { page } = useContent()
+  const route = useRoute()
+  useContent()
+  const pages = useState<Record<string, ContentDocumentLike | undefined>>('dd-pages')
   const { locale, t } = useLocale()
 
   useHead(() => {
-    const doc = page.value as ContentDocumentLike | null | undefined
+    const rawPath = route.path || '/'
+    const normalizedPath = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath
+    const doc = pages.value?.[normalizedPath]
     const activeLocale = locale.value
 
     if (!doc) {

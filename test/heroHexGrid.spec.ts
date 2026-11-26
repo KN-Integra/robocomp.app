@@ -7,6 +7,7 @@ import {
   canAddFringeHex,
   canRemoveFringeHex,
   clearHeroCursor,
+  closeHeroPhotoWindow,
   createHeroHexFieldState,
   easeInOutCubic,
   getCellProgress,
@@ -17,16 +18,20 @@ import {
   hexDistanceOddQ,
   isCursorHoleValid,
   isFringeConnected,
+  isShowcaseHoleValid,
   oddQToCube,
+  openHeroPhotoWindow,
   pickNextFringeToggle,
   pixelToOddQ,
+  repositionOpenShowcaseWindow,
   resizeHeroHexFieldState,
   tickCursorEdge,
+  tickShowcaseEdge,
   updateHeroCursor
 } from '../helpers/heroHexGrid'
 import { createSeededRng, getHexNeighbors } from '../helpers/hexGrid'
 
-import type { HeroCursorConfig } from '../helpers/heroHexGrid'
+import type { HeroCursorConfig, HeroPhotoWindowRect } from '../helpers/heroHexGrid'
 
 describe('heroHexGrid', () => {
   it('returns exact flat-top profiles for desktop, tablet, and mobile breakpoints', () => {
@@ -447,5 +452,119 @@ describe('heroHexGrid', () => {
         expect(getCellVisualState(resized, c, r, 100).opacity).toBe(1)
       }
     }
+  })
+
+  it('opens a 4:3 showcase window with outward center-first wave and valid organic rim', () => {
+    const state = createHeroHexFieldState({
+      width: 1440,
+      heroHeight: 900,
+      seed: 614657
+    })
+    const rng = createSeededRng(4242)
+    const rect: HeroPhotoWindowRect = { x: 760, y: 260, width: 480, height: 360 }
+
+    const openResult = openHeroPhotoWindow(state, rect, 1200, 1000, rng)
+    expect(openResult.changed).toBe(true)
+    expect(openResult.totalDurationMs).toBe(1200)
+    expect(state.showcaseOpen).toBe(true)
+
+    const validity = isShowcaseHoleValid(state)
+    expect(validity).toEqual({ connected: true, noStrandedIslands: true })
+
+    let coreCount = 0
+    let rimHiddenCount = 0
+    let centerStart = Number.POSITIVE_INFINITY
+    let edgeStart = 0
+
+    for (let c = 0; c < state.cols; c++) {
+      for (let r = 0; r < state.totalRows; r++) {
+        if (r >= state.solidBottomRow) {
+          expect(state.showcaseHidden[c][r]).toBe(false)
+          expect(state.showcaseRole[c][r]).toBe(0)
+        }
+        if (state.showcaseRole[c][r] === 1) {
+          coreCount++
+          expect(state.showcaseHidden[c][r]).toBe(true)
+          const { cx, cy } = getHeroCellCenter(c, r, state.profile)
+          const distFromCenter = Math.hypot(cx - 1000, cy - 440)
+          if (distFromCenter < 30) {
+            centerStart = Math.min(centerStart, state.startTime[c][r])
+          } else if (distFromCenter > 210) {
+            edgeStart = Math.max(edgeStart, state.startTime[c][r])
+          }
+        } else if (state.showcaseRole[c][r] === 2 && state.showcaseHidden[c][r]) {
+          rimHiddenCount++
+        }
+      }
+    }
+
+    expect(coreCount).toBeGreaterThan(80)
+    expect(rimHiddenCount).toBeGreaterThan(0)
+    expect(centerStart).toBeLessThan(edgeStart)
+    expect(hasActiveAnimations(state, 1050)).toBe(true)
+    expect(hasActiveAnimations(state, 2500)).toBe(false)
+  })
+
+  it('keeps showcase rim organic, connected, and island-free across 150 edge ticks', () => {
+    const state = createHeroHexFieldState({
+      width: 1440,
+      heroHeight: 900,
+      seed: 614657
+    })
+    const rng = createSeededRng(9001)
+    const rect: HeroPhotoWindowRect = { x: 760, y: 260, width: 480, height: 360 }
+
+    openHeroPhotoWindow(state, rect, 1200, 1000, rng)
+
+    let now = 2500
+    let toggles = 0
+    for (let i = 0; i < 150; i++) {
+      now += 280
+      const res = tickShowcaseEdge(state, now, rng, 1800)
+      if (res) {
+        toggles++
+        expect(state.showcaseRole[res.col][res.row]).toBe(2)
+      }
+      expect(isShowcaseHoleValid(state)).toEqual({ connected: true, noStrandedIslands: true })
+    }
+
+    expect(toggles).toBeGreaterThan(20)
+  })
+
+  it('closes showcase window inward and restores all cells cleanly without affecting cursor hole', () => {
+    const state = createHeroHexFieldState({
+      width: 1440,
+      heroHeight: 900,
+      seed: 614657
+    })
+    const rng = createSeededRng(777)
+    const rect: HeroPhotoWindowRect = { x: 760, y: 260, width: 480, height: 360 }
+
+    openHeroPhotoWindow(state, rect, 1200, 1000, rng)
+    const cursorConfig: HeroCursorConfig = { minRadius: 2, maxRadius: 4, animationDurationSeconds: 0.8 }
+    applyHeroCursorAtCell(state, 10, 10, cursorConfig, 2500, rng)
+    expect(state.cursorHidden[10][10]).toBe(true)
+
+    const closeRes = closeHeroPhotoWindow(state, 1200, 3000, rng)
+    expect(closeRes.changed).toBe(true)
+    expect(state.showcaseOpen).toBe(false)
+    expect(state.cursorHidden[10][10]).toBe(true)
+
+    for (let c = 0; c < state.cols; c++) {
+      for (let r = 0; r < state.totalRows; r++) {
+        expect(state.showcaseHidden[c][r]).toBe(false)
+        expect(state.showcaseRole[c][r]).toBe(0)
+      }
+    }
+
+    expect(getCellVisualState(state, 10, 10, 5000).opacity).toBe(0)
+
+    clearHeroCursor(state, cursorConfig, 5000)
+    expect(getCellVisualState(state, 10, 10, 6200).opacity).toBe(1)
+
+    openHeroPhotoWindow(state, rect, 1000, 6500, rng)
+    const moved = repositionOpenShowcaseWindow(state, { x: 720, y: 240, width: 440, height: 330 }, 7000, rng)
+    expect(moved).toBe(true)
+    expect(isShowcaseHoleValid(state)).toEqual({ connected: true, noStrandedIslands: true })
   })
 })

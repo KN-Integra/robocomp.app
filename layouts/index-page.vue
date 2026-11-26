@@ -7,7 +7,7 @@
     <div class="relative flex-1 flex flex-col robocomp-page-bg text-robocomp-white z-0">
       <HexBackground />
 
-      <div class="relative z-10 flex-1 flex flex-col pt-24 md:pt-28 md:px-16 lg:px-28">
+      <div class="relative z-10 flex-1 flex flex-col pt-44 md:pt-44 lg:pt-48 md:px-16 lg:px-28">
         <slot></slot>
       </div>
 

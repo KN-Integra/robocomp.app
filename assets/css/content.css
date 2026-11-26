@@ -145,10 +145,49 @@
   }
 }
 
+.markdown-content ul:has(> li > .regulation-icon-badge),
+.markdown-content ul:has(> li > p > .regulation-icon-badge) {
+  padding-left: 2.25em;
+}
+
+.markdown-content ul > li:has(> .regulation-icon-badge),
+.markdown-content ul > li:has(> p > .regulation-icon-badge) {
+  position: relative;
+  list-style-type: none;
+}
+
+.markdown-content ul > li:has(> .regulation-icon-badge)::marker,
+.markdown-content ul > li:has(> p > .regulation-icon-badge)::marker {
+  content: '';
+}
+
+.markdown-content .regulation-icon-badge {
+  position: absolute;
+  top: 0.15em;
+  left: -1.65em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45em;
+  height: 1.45em;
+  padding: 0.15em;
+  border-radius: 0.2rem;
+  background-color: rgb(var(--robocomp-white) / 95%);
+}
+
+.markdown-content .regulation-icon-badge .regulation-icon-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: contain;
+}
+
 .markdown-content .partner-cta-snippet {
   @apply grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-center w-full;
 
-  margin-top: 1rem;
+  max-width: 65ch;
+  margin: 1rem auto 1.5rem;
   padding: 0;
   background-color: transparent;
 }
@@ -241,7 +280,7 @@
   max-width: min(1200px, 100%);
 }
 
-.markdown-content main:has(.about-wide-block) h1:not(:first-child) {
+.markdown-content main h1:not(:first-child) {
   margin-top: 3rem;
 }
 
@@ -310,4 +349,343 @@
     transform: none;
     transition: none;
   }
+}
+
+.markdown-content .mailbox-cta-snippet {
+  @apply grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-start w-full;
+
+  max-width: 65ch;
+  margin: 1rem auto 2rem;
+  padding: 0;
+  background-color: transparent;
+}
+
+.markdown-content main:has(.mailbox-cta-snippet) .content-snippet:not(:first-child),
+.markdown-content main:has(.mailbox-cta-snippet) > div > h1:not(:first-child),
+.markdown-content main:has(.mailbox-cta-snippet) > div > h2:not(:first-child) {
+  @apply mt-14 md:mt-20;
+}
+
+.blog-page.markdown-content main:has(.partners-section) .content-snippet:not(:first-child),
+.blog-page.markdown-content main:has(.partners-section) > div > h1:not(:first-child),
+.blog-page.markdown-content main:has(.partners-section) > div > h2:not(:first-child) {
+  @apply mt-14 md:mt-20;
+}
+
+.blog-page.markdown-content .partners-section {
+  @apply gap-14 md:gap-20 py-10;
+}
+
+.blog-page.markdown-content .partners-section .primary-header {
+  @apply mt-8 md:mt-10;
+}
+
+.index-page.markdown-content main > div > h1:not(:first-child),
+.index-page.markdown-content main .content-snippet:has(h1):not(:first-child) {
+  @apply mt-16 md:mt-24;
+}
+
+.index-page.markdown-content main p.organizers-intro-text {
+  @apply max-w-4xl mx-auto text-center text-robocomp-light-1;
+}
+
+.markdown-content .mailbox-cta-info {
+  @apply text-left;
+}
+
+.markdown-content .mailbox-cta-snippet p.mailbox-cta-subtitle {
+  @apply text-xl md:text-2xl font-semibold;
+
+  margin: 0 0 0.75rem;
+  text-align: left;
+  color: rgb(var(--robocomp-blue));
+}
+
+.markdown-content .mailbox-cta-snippet p.mailbox-cta-lead {
+  @apply text-base;
+
+  margin: 0 0 1.25rem;
+  text-align: left;
+  color: rgb(var(--robocomp-light-1));
+}
+
+.markdown-content .mailbox-cta-snippet ul.mailbox-cta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.markdown-content .mailbox-cta-snippet ul.mailbox-cta-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.markdown-content .mailbox-cta-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgb(var(--robocomp-light-2));
+}
+
+.markdown-content a.mailbox-cta-value {
+  width: fit-content;
+  font-size: 1rem;
+  font-weight: 600;
+  word-break: break-word;
+  color: rgb(var(--robocomp-white));
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--robocomp-blue) / 60%);
+  text-underline-offset: 3px;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
+}
+
+.markdown-content a.mailbox-cta-value:hover,
+.markdown-content a.mailbox-cta-value:focus-visible {
+  color: rgb(var(--robocomp-blue));
+  text-decoration-color: rgb(var(--robocomp-blue));
+}
+
+.markdown-content .mailbox-cta-form {
+  @apply border-t pt-6 md:border-t-0 md:pt-0 md:border-l md:pl-8 text-left;
+
+  border-color: rgb(var(--robocomp-blue) / 35%);
+}
+
+.markdown-content .mailbox-widget {
+  width: 100%;
+}
+
+.markdown-content .mailbox-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: 100%;
+}
+
+.markdown-content .mailbox-hp-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.markdown-content .mailbox-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.markdown-content .mailbox-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  color: rgb(var(--robocomp-light-1));
+}
+
+.markdown-content .mailbox-input,
+.markdown-content .mailbox-textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: rgb(var(--robocomp-white));
+  background-color: rgb(var(--robocomp-dark-1) / 80%);
+  border: 1px solid rgb(var(--robocomp-blue) / 40%);
+  border-radius: 0;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.markdown-content .mailbox-textarea {
+  min-height: 6.5rem;
+  resize: vertical;
+}
+
+.markdown-content .mailbox-input::placeholder,
+.markdown-content .mailbox-textarea::placeholder {
+  color: rgb(var(--robocomp-light-2) / 55%);
+}
+
+.markdown-content .mailbox-input:focus,
+.markdown-content .mailbox-textarea:focus {
+  outline: none;
+  border-color: rgb(var(--robocomp-blue));
+  box-shadow: 0 0 10px rgb(var(--robocomp-blue) / 30%);
+}
+
+.markdown-content .mailbox-input-invalid {
+  border-color: rgb(var(--robocomp-red));
+}
+
+.markdown-content .mailbox-input-invalid:focus {
+  border-color: rgb(var(--robocomp-red));
+  box-shadow: 0 0 10px rgb(var(--robocomp-red) / 35%);
+}
+
+.markdown-content .mailbox-form p.mailbox-error-text {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  text-align: left;
+  color: rgb(var(--robocomp-red));
+}
+
+.markdown-content .mailbox-form p.mailbox-alert-error {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: left;
+  color: rgb(var(--robocomp-white));
+  background-color: rgb(var(--robocomp-red) / 20%);
+  border: 1px solid rgb(var(--robocomp-red) / 70%);
+}
+
+.markdown-content .mailbox-alert-success {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  text-align: left;
+  background-color: rgb(var(--robocomp-blue) / 12%);
+  border: 1px solid rgb(var(--robocomp-blue) / 60%);
+}
+
+.markdown-content .mailbox-alert-success p.mailbox-alert-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-align: left;
+  color: rgb(var(--robocomp-blue));
+}
+
+.markdown-content .mailbox-alert-success p.mailbox-alert-body {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: left;
+  color: rgb(var(--robocomp-light-1));
+}
+
+.markdown-content .mailbox-submit-btn,
+.markdown-content .mailbox-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: rgb(var(--robocomp-white));
+  background-color: rgb(var(--robocomp-blue));
+  border: 1px solid rgb(var(--robocomp-blue));
+  border-radius: 0;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgb(var(--robocomp-blue) / 28%);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease,
+    transform 0.25s ease;
+}
+
+.markdown-content .mailbox-secondary-btn {
+  width: auto;
+  background-color: transparent;
+  color: rgb(var(--robocomp-blue));
+  box-shadow: none;
+}
+
+.markdown-content .mailbox-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.markdown-content .mailbox-submit-btn:focus-visible,
+.markdown-content .mailbox-secondary-btn:focus-visible {
+  outline: 2px solid rgb(var(--robocomp-white));
+  outline-offset: 3px;
+}
+
+.markdown-content .mailbox-submit-btn:hover:not(:disabled),
+.markdown-content .mailbox-secondary-btn:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    0 0 18px rgb(var(--robocomp-blue) / 65%),
+    0 0 36px rgb(var(--robocomp-blue) / 30%);
+  transform: translateY(-1px);
+}
+
+.markdown-content .mailbox-secondary-btn:hover {
+  color: rgb(var(--robocomp-white));
+  background-color: rgb(var(--robocomp-blue));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .markdown-content .mailbox-submit-btn,
+  .markdown-content .mailbox-submit-btn:hover:not(:disabled),
+  .markdown-content .mailbox-secondary-btn,
+  .markdown-content .mailbox-secondary-btn:hover {
+    transform: none;
+    transition: none;
+  }
+}
+
+.markdown-content .organizer-logos-grid {
+  @apply grid grid-cols-4 gap-2 sm:gap-5 md:gap-8 items-start justify-items-center w-full my-8;
+}
+
+.markdown-content a.organizer-logo-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  color: rgb(var(--robocomp-blue));
+  text-decoration: none;
+}
+
+.markdown-content a.organizer-logo-link:hover,
+.markdown-content a.organizer-logo-link:focus-visible {
+  color: rgb(var(--robocomp-blue));
+  text-decoration: none;
+}
+
+.markdown-content a.organizer-logo-link .organizer-logo-tile {
+  @apply w-16 h-16 sm:w-28 sm:h-28 md:w-36 md:h-36 p-1.5 sm:p-2.5 md:p-3 inline-flex items-center justify-center bg-robocomp-white shrink-0;
+}
+
+.markdown-content a.organizer-logo-link img.organizer-logo-img,
+.markdown-content a.organizer-logo-link:hover img.organizer-logo-img,
+.markdown-content a.organizer-logo-link:focus-visible img.organizer-logo-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: contain;
+  box-shadow: none;
+  filter: none;
+  transform: none;
+}
+
+.markdown-content a.organizer-logo-link .organizer-logo-caption {
+  @apply block w-full text-[0.7rem] sm:text-sm md:text-base font-semibold leading-snug text-center;
+
+  color: rgb(var(--robocomp-blue));
+  text-decoration: none;
 }

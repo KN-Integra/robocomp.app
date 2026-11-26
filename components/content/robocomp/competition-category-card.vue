@@ -55,8 +55,8 @@ const activeSlotName = computed<'pl' | 'en' | 'default'>(() => {
       </h3>
     </div>
 
-    <div class="category-photo-frame w-full aspect-[16/10] overflow-hidden rounded-sm bg-robocomp-white/95">
-      <img :src="props.photoSrc" :alt="resolvedTitle" loading="lazy" class="w-full h-full object-contain" />
+    <div class="category-photo-frame w-full aspect-square overflow-hidden rounded-sm bg-robocomp-white/95">
+      <img :src="props.photoSrc" :alt="resolvedTitle" loading="lazy" class="w-full h-full object-cover" />
     </div>
 
     <div class="category-card-body text-sm md:text-base text-robocomp-light-1 leading-relaxed flex-1 text-left">

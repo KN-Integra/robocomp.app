@@ -241,6 +241,10 @@ export const UI_TRANSLATIONS = {
     statsUnavailable: {
       pl: 'Statystyki dla tej edycji są chwilowo niedostępne.',
       en: 'Statistics for this edition are currently unavailable.'
+    },
+    organizersAria: {
+      pl: 'Organizatorzy Festiwalu Robotyki ROBOCOMP',
+      en: 'ROBOCOMP Robotics Festival Organizers'
     }
   },
   widgets: {
@@ -562,6 +566,156 @@ export const UI_TRANSLATIONS = {
       errorBody: {
         pl: 'Proszę spróbować jeszcze raz lub skontaktować się z nami mailowo.',
         en: 'Please try again or contact us via e-mail.'
+      }
+    }
+  },
+  mailbox: {
+    formAria: {
+      pl: 'Formularz kontaktowy',
+      en: 'Contact form'
+    },
+    nameLabel: {
+      pl: 'Imię i nazwisko',
+      en: 'Full name'
+    },
+    namePlaceholder: {
+      pl: 'Jan Kowalski',
+      en: 'John Doe'
+    },
+    emailLabel: {
+      pl: 'Adres e-mail',
+      en: 'E-mail address'
+    },
+    emailPlaceholder: {
+      pl: 'jan.kowalski@example.com',
+      en: 'john.doe@example.com'
+    },
+    subjectLabel: {
+      pl: 'Tytuł',
+      en: 'Subject'
+    },
+    subjectPlaceholder: {
+      pl: 'Pytanie o zawody ROBOCOMP',
+      en: 'Question about ROBOCOMP'
+    },
+    messageLabel: {
+      pl: 'Treść',
+      en: 'Message'
+    },
+    messagePlaceholder: {
+      pl: 'Napisz swoją wiadomość...',
+      en: 'Write your message...'
+    },
+    submitButton: {
+      pl: 'Wyślij wiadomość',
+      en: 'Send message'
+    },
+    submittingButton: {
+      pl: 'Wysyłanie...',
+      en: 'Sending...'
+    },
+    sendAnotherButton: {
+      pl: 'Wyślij kolejną wiadomość',
+      en: 'Send another message'
+    },
+    successTitle: {
+      pl: 'Wiadomość została wysłana',
+      en: 'Message sent'
+    },
+    successBody: {
+      pl: 'Dziękujemy za kontakt. Wysłaliśmy potwierdzenie na Twój adres e-mail i odpowiemy najszybciej jak to możliwe.',
+      en: 'Thank you for reaching out. We have sent a confirmation to your e-mail address and will reply as soon as possible.'
+    },
+    errors: {
+      generic: {
+        pl: 'Nie udało się wysłać wiadomości. Spróbuj ponownie później lub napisz bezpośrednio na adres e-mail.',
+        en: 'Could not send your message. Please try again later or write directly to our e-mail address.'
+      },
+      rateLimited: {
+        pl: 'Wysłano zbyt wiele wiadomości w krótkim czasie. Odczekaj chwilę i spróbuj ponownie.',
+        en: 'Too many messages sent in a short time. Please wait a moment and try again.'
+      },
+      validationSummary: {
+        pl: 'Sprawdź poprawność zaznaczonych pól formularza.',
+        en: 'Please check the highlighted form fields.'
+      },
+      nameRequired: {
+        pl: 'Podaj imię i nazwisko.',
+        en: 'Please enter your full name.'
+      },
+      nameTooShort: {
+        pl: 'Imię i nazwisko musi mieć co najmniej 2 znaki.',
+        en: 'Full name must be at least 2 characters long.'
+      },
+      nameTooLong: {
+        pl: 'Imię i nazwisko może mieć maksymalnie 100 znaków.',
+        en: 'Full name may be at most 100 characters long.'
+      },
+      nameInvalidChars: {
+        pl: 'Imię i nazwisko zawiera niedozwolone znaki.',
+        en: 'Full name contains invalid characters.'
+      },
+      emailRequired: {
+        pl: 'Podaj adres e-mail.',
+        en: 'Please enter your e-mail address.'
+      },
+      emailInvalid: {
+        pl: 'Podaj poprawny adres e-mail.',
+        en: 'Please enter a valid e-mail address.'
+      },
+      subjectRequired: {
+        pl: 'Podaj tytuł wiadomości.',
+        en: 'Please enter a subject.'
+      },
+      subjectTooShort: {
+        pl: 'Tytuł musi mieć co najmniej 3 znaki.',
+        en: 'Subject must be at least 3 characters long.'
+      },
+      subjectTooLong: {
+        pl: 'Tytuł może mieć maksymalnie 150 znaków.',
+        en: 'Subject may be at most 150 characters long.'
+      },
+      subjectInvalidChars: {
+        pl: 'Tytuł zawiera niedozwolone znaki.',
+        en: 'Subject contains invalid characters.'
+      },
+      messageRequired: {
+        pl: 'Wpisz treść wiadomości.',
+        en: 'Please enter your message.'
+      },
+      messageTooShort: {
+        pl: 'Treść wiadomości musi mieć co najmniej 10 znaków.',
+        en: 'Message must be at least 10 characters long.'
+      },
+      messageTooLong: {
+        pl: 'Treść wiadomości może mieć maksymalnie 5000 znaków.',
+        en: 'Message may be at most 5000 characters long.'
+      },
+      messageInvalidChars: {
+        pl: 'Treść wiadomości zawiera niedozwolone znaki sterujące.',
+        en: 'Message contains invalid control characters.'
+      }
+    }
+  },
+  home: {
+    eventInfo: {
+      ariaLabel: {
+        pl: 'Termin i miejsce wydarzenia',
+        en: 'Event date and location'
+      },
+      whenLabel: {
+        pl: 'Kiedy:',
+        en: 'When:'
+      },
+      whereLabel: {
+        pl: 'Gdzie:',
+        en: 'Where:'
+      }
+    },
+    organizerLogos: {
+      ariaLabel: {
+        pl: 'Instytucje organizujące wydarzenie',
+        en: 'Organizing institutions'
       }
     }
   }

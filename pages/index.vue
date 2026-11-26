@@ -23,8 +23,6 @@ useLocalizedContentHead(() => t(UI_TRANSLATIONS.meta.homeTitle))
           <empty-doc />
         </template>
       </content-doc>
-
-      <PartnersSection class="mt-8" logo-size="small" />
     </main>
   </div>
 </template>

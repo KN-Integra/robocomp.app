@@ -53,6 +53,26 @@ export interface HeroCursorEdgeResult {
   cursorHidden: boolean
 }
 
+export interface HeroPhotoWindowRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export type HeroShowcaseCellRole = 0 | 1 | 2
+
+export interface HeroShowcaseTransitionResult {
+  changed: boolean
+  totalDurationMs: number
+}
+
+export interface HeroShowcaseEdgeResult {
+  col: number
+  row: number
+  showcaseHidden: boolean
+}
+
 export interface HeroCellVisualState {
   progress: number
   opacity: number
@@ -71,10 +91,14 @@ export interface HeroHexFieldState {
   baseDepth: number[]
   baseActive: boolean[][]
   cursorHidden: boolean[][]
+  showcaseHidden: boolean[][]
+  showcaseRole: HeroShowcaseCellRole[][]
   fringeCooldownUntil: number[][]
   fringeAnimationEndAt: number[][]
   cursorCooldownUntil: number[][]
   cursorAnimationEndAt: number[][]
+  showcaseCooldownUntil: number[][]
+  showcaseAnimationEndAt: number[][]
   fromProgress: number[][]
   toProgress: number[][]
   startTime: number[][]
@@ -88,6 +112,9 @@ export interface HeroHexFieldState {
   cursorMinRadius: number
   cursorMaxRadius: number
   cursorTargetRimCount: number
+  showcaseOpen: boolean
+  showcaseRect: HeroPhotoWindowRect | null
+  showcaseTargetRimCount: number
 }
 
 export const HERO_FRINGE_ROWS = 4
@@ -235,6 +262,10 @@ function createNumberMatrix(cols: number, rows: number, initialValue: number): n
 
 function createBooleanMatrix(cols: number, rows: number, initialValue: boolean): boolean[][] {
   return Array.from({ length: cols }, () => new Array<boolean>(rows).fill(initialValue))
+}
+
+function createShowcaseRoleMatrix(cols: number, rows: number): HeroShowcaseCellRole[][] {
+  return Array.from({ length: cols }, () => new Array<HeroShowcaseCellRole>(rows).fill(0))
 }
 
 function computeColBaseDepth(
@@ -552,7 +583,7 @@ function syncCellTransition(
   durationMs: number,
   delayMs = 0
 ): boolean {
-  const targetVisible = state.baseActive[col][row] && !state.cursorHidden[col][row]
+  const targetVisible = state.baseActive[col][row] && !state.cursorHidden[col][row] && !state.showcaseHidden[col][row]
   const nextTarget = targetVisible ? 1 : 0
   if (state.toProgress[col][row] === nextTarget) {
     return false
@@ -1283,10 +1314,14 @@ export function createHeroHexFieldState(config: HeroHexFieldConfig): HeroHexFiel
   const baseDepth = new Array<number>(dims.cols)
   const baseActive = createBooleanMatrix(dims.cols, dims.totalRows, false)
   const cursorHidden = createBooleanMatrix(dims.cols, dims.totalRows, false)
+  const showcaseHidden = createBooleanMatrix(dims.cols, dims.totalRows, false)
+  const showcaseRole = createShowcaseRoleMatrix(dims.cols, dims.totalRows)
   const fringeCooldownUntil = createNumberMatrix(dims.cols, dims.totalRows, 0)
   const fringeAnimationEndAt = createNumberMatrix(dims.cols, dims.totalRows, 0)
   const cursorCooldownUntil = createNumberMatrix(dims.cols, dims.totalRows, 0)
   const cursorAnimationEndAt = createNumberMatrix(dims.cols, dims.totalRows, 0)
+  const showcaseCooldownUntil = createNumberMatrix(dims.cols, dims.totalRows, 0)
+  const showcaseAnimationEndAt = createNumberMatrix(dims.cols, dims.totalRows, 0)
   const fromProgress = createNumberMatrix(dims.cols, dims.totalRows, 0)
   const toProgress = createNumberMatrix(dims.cols, dims.totalRows, 0)
   const startTime = createNumberMatrix(dims.cols, dims.totalRows, 0)
@@ -1315,10 +1350,14 @@ export function createHeroHexFieldState(config: HeroHexFieldConfig): HeroHexFiel
     baseDepth,
     baseActive,
     cursorHidden,
+    showcaseHidden,
+    showcaseRole,
     fringeCooldownUntil,
     fringeAnimationEndAt,
     cursorCooldownUntil,
     cursorAnimationEndAt,
+    showcaseCooldownUntil,
+    showcaseAnimationEndAt,
     fromProgress,
     toProgress,
     startTime,
@@ -1331,7 +1370,10 @@ export function createHeroHexFieldState(config: HeroHexFieldConfig): HeroHexFiel
     cursorRow: null,
     cursorMinRadius: 0,
     cursorMaxRadius: 0,
-    cursorTargetRimCount: 0
+    cursorTargetRimCount: 0,
+    showcaseOpen: false,
+    showcaseRect: null,
+    showcaseTargetRimCount: 0
   }
 
   for (let c = 0; c < dims.cols; c++) {
@@ -1394,4 +1436,607 @@ export function resizeHeroHexFieldState(
   }
 
   return nextState
+}
+
+function computeShowcaseWaveRatio(cx: number, cy: number, rect: HeroPhotoWindowRect): number {
+  const centerX = rect.x + rect.width / 2
+  const centerY = rect.y + rect.height / 2
+  const halfWidth = Math.max(1, rect.width / 2)
+  const halfHeight = Math.max(1, rect.height / 2)
+  const nx = (cx - centerX) / halfWidth
+  const ny = (cy - centerY) / halfHeight
+  return Math.min(1.35, Math.hypot(nx, ny)) / 1.35
+}
+
+function isRectValid(rect: HeroPhotoWindowRect | null | undefined): rect is HeroPhotoWindowRect {
+  return Boolean(
+    rect &&
+    Number.isFinite(rect.x) &&
+    Number.isFinite(rect.y) &&
+    Number.isFinite(rect.width) &&
+    Number.isFinite(rect.height) &&
+    rect.width > 0 &&
+    rect.height > 0
+  )
+}
+
+export function computeShowcaseRoles(
+  state: HeroHexFieldState,
+  rect: HeroPhotoWindowRect,
+  rimRings = 2
+): {
+  coreCount: number
+  ring1: HexCellCoord[]
+  ring2: HexCellCoord[]
+} {
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < state.totalRows; r++) {
+      state.showcaseRole[c][r] = 0
+    }
+  }
+
+  if (!isRectValid(rect) || state.cols <= 0 || state.solidBottomRow <= 0) {
+    return { coreCount: 0, ring1: [], ring2: [] }
+  }
+
+  const maxRow = state.solidBottomRow
+  const distFromCore = createNumberMatrix(state.cols, maxRow, -1)
+  const queue: HexCellCoord[] = []
+  let coreCount = 0
+
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < maxRow; r++) {
+      const { cx, cy } = getHeroCellCenter(c, r, state.profile)
+      if (cx >= rect.x && cx <= rect.x + rect.width && cy >= rect.y && cy <= rect.y + rect.height) {
+        state.showcaseRole[c][r] = 1
+        distFromCore[c][r] = 0
+        queue.push({ col: c, row: r })
+        coreCount++
+      }
+    }
+  }
+
+  const ring1: HexCellCoord[] = []
+  const ring2: HexCellCoord[] = []
+  const safeRimRings = Math.max(0, Math.round(rimRings))
+  let head = 0
+
+  while (head < queue.length) {
+    const curr = queue[head++]
+    const nextDist = distFromCore[curr.col][curr.row] + 1
+    if (nextDist > safeRimRings) {
+      continue
+    }
+    const neighbors = getHexNeighbors(curr.col, curr.row, state.cols, maxRow)
+    for (const n of neighbors) {
+      if (distFromCore[n.col][n.row] !== -1) {
+        continue
+      }
+      distFromCore[n.col][n.row] = nextDist
+      state.showcaseRole[n.col][n.row] = 2
+      if (nextDist === 1) {
+        ring1.push(n)
+      } else {
+        ring2.push(n)
+      }
+      queue.push(n)
+    }
+  }
+
+  return { coreCount, ring1, ring2 }
+}
+
+function repairShowcaseHole(state: HeroHexFieldState): void {
+  const maxRow = state.solidBottomRow
+  if (state.cols <= 0 || maxRow <= 0) {
+    return
+  }
+
+  const visitedHole = createBooleanMatrix(state.cols, maxRow, false)
+  const holeQueue: HexCellCoord[] = []
+
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < maxRow; r++) {
+      const role = state.showcaseRole[c][r]
+      if (role === 1) {
+        state.showcaseHidden[c][r] = true
+        visitedHole[c][r] = true
+        holeQueue.push({ col: c, row: r })
+      } else if (role === 0) {
+        state.showcaseHidden[c][r] = false
+      }
+    }
+    for (let r = maxRow; r < state.totalRows; r++) {
+      state.showcaseHidden[c][r] = false
+    }
+  }
+
+  let holeHead = 0
+  while (holeHead < holeQueue.length) {
+    const curr = holeQueue[holeHead++]
+    const neighbors = getHexNeighbors(curr.col, curr.row, state.cols, maxRow)
+    for (const n of neighbors) {
+      if (state.showcaseRole[n.col][n.row] === 2 && state.showcaseHidden[n.col][n.row] && !visitedHole[n.col][n.row]) {
+        visitedHole[n.col][n.row] = true
+        holeQueue.push(n)
+      }
+    }
+  }
+
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < maxRow; r++) {
+      if (state.showcaseRole[c][r] === 2 && state.showcaseHidden[c][r] && !visitedHole[c][r]) {
+        state.showcaseHidden[c][r] = false
+      }
+    }
+  }
+
+  const visitedOutside = createBooleanMatrix(state.cols, maxRow, false)
+  const outsideQueue: HexCellCoord[] = []
+
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < maxRow; r++) {
+      if (state.showcaseRole[c][r] === 0 && !state.showcaseHidden[c][r]) {
+        visitedOutside[c][r] = true
+        outsideQueue.push({ col: c, row: r })
+      }
+    }
+  }
+
+  if (outsideQueue.length === 0) {
+    return
+  }
+
+  let extHead = 0
+  while (extHead < outsideQueue.length) {
+    const curr = outsideQueue[extHead++]
+    const neighbors = getHexNeighbors(curr.col, curr.row, state.cols, maxRow)
+    for (const n of neighbors) {
+      if (!state.showcaseHidden[n.col][n.row] && !visitedOutside[n.col][n.row]) {
+        visitedOutside[n.col][n.row] = true
+        outsideQueue.push(n)
+      }
+    }
+  }
+
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < maxRow; r++) {
+      if (state.showcaseRole[c][r] === 2 && !state.showcaseHidden[c][r] && !visitedOutside[c][r]) {
+        state.showcaseHidden[c][r] = true
+      }
+    }
+  }
+}
+
+export function isShowcaseHoleValid(state: HeroHexFieldState): { connected: boolean; noStrandedIslands: boolean } {
+  if (!state.showcaseOpen) {
+    return { connected: true, noStrandedIslands: true }
+  }
+
+  const maxRow = state.solidBottomRow
+  const visitedHole = createBooleanMatrix(state.cols, maxRow, false)
+  const holeQueue: HexCellCoord[] = []
+  let hiddenCount = 0
+
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < maxRow; r++) {
+      const role = state.showcaseRole[c][r]
+      const hidden = state.showcaseHidden[c][r]
+      if (role === 1) {
+        if (!hidden) {
+          return { connected: false, noStrandedIslands: false }
+        }
+        visitedHole[c][r] = true
+        holeQueue.push({ col: c, row: r })
+      } else if (role === 0 && hidden) {
+        return { connected: false, noStrandedIslands: false }
+      }
+      if (hidden) {
+        hiddenCount++
+      }
+    }
+    for (let r = maxRow; r < state.totalRows; r++) {
+      if (state.showcaseHidden[c][r]) {
+        return { connected: false, noStrandedIslands: false }
+      }
+    }
+  }
+
+  let holeHead = 0
+  while (holeHead < holeQueue.length) {
+    const curr = holeQueue[holeHead++]
+    const neighbors = getHexNeighbors(curr.col, curr.row, state.cols, maxRow)
+    for (const n of neighbors) {
+      if (state.showcaseHidden[n.col][n.row] && !visitedHole[n.col][n.row]) {
+        visitedHole[n.col][n.row] = true
+        holeQueue.push(n)
+      }
+    }
+  }
+
+  const connected = holeQueue.length === hiddenCount
+
+  const visitedOutside = createBooleanMatrix(state.cols, maxRow, false)
+  const outsideQueue: HexCellCoord[] = []
+  let hasOutsideSeed = false
+
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < maxRow; r++) {
+      if (state.showcaseRole[c][r] === 0 && !state.showcaseHidden[c][r]) {
+        hasOutsideSeed = true
+        visitedOutside[c][r] = true
+        outsideQueue.push({ col: c, row: r })
+      }
+    }
+  }
+
+  if (!hasOutsideSeed) {
+    return { connected, noStrandedIslands: true }
+  }
+
+  let extHead = 0
+  while (extHead < outsideQueue.length) {
+    const curr = outsideQueue[extHead++]
+    const neighbors = getHexNeighbors(curr.col, curr.row, state.cols, maxRow)
+    for (const n of neighbors) {
+      if (!state.showcaseHidden[n.col][n.row] && !visitedOutside[n.col][n.row]) {
+        visitedOutside[n.col][n.row] = true
+        outsideQueue.push(n)
+      }
+    }
+  }
+
+  let noStrandedIslands = true
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < maxRow; r++) {
+      if (state.showcaseRole[c][r] === 2 && !state.showcaseHidden[c][r] && !visitedOutside[c][r]) {
+        noStrandedIslands = false
+        break
+      }
+    }
+    if (!noStrandedIslands) {
+      break
+    }
+  }
+
+  return { connected, noStrandedIslands }
+}
+
+function canShowcaseRimReachCore(state: HeroHexFieldState, startCol: number, startRow: number): boolean {
+  if (state.showcaseRole[startCol][startRow] === 1) {
+    return state.showcaseHidden[startCol][startRow]
+  }
+  const maxRow = state.solidBottomRow
+  const visited = new Set<number>()
+  visited.add(startCol * maxRow + startRow)
+  const queue: HexCellCoord[] = [{ col: startCol, row: startRow }]
+  let head = 0
+
+  while (head < queue.length) {
+    const curr = queue[head++]
+    const neighbors = getHexNeighbors(curr.col, curr.row, state.cols, maxRow)
+    for (const n of neighbors) {
+      if (!state.showcaseHidden[n.col][n.row]) {
+        continue
+      }
+      if (state.showcaseRole[n.col][n.row] === 1) {
+        return true
+      }
+      if (state.showcaseRole[n.col][n.row] === 2) {
+        const key = n.col * maxRow + n.row
+        if (!visited.has(key)) {
+          visited.add(key)
+          queue.push(n)
+        }
+      }
+    }
+  }
+
+  return false
+}
+
+function canShowcaseSolidReachOutside(state: HeroHexFieldState, startCol: number, startRow: number): boolean {
+  if (state.showcaseRole[startCol][startRow] === 0) {
+    return !state.showcaseHidden[startCol][startRow]
+  }
+  const maxRow = state.solidBottomRow
+  const visited = new Set<number>()
+  visited.add(startCol * maxRow + startRow)
+  const queue: HexCellCoord[] = [{ col: startCol, row: startRow }]
+  let head = 0
+
+  while (head < queue.length) {
+    const curr = queue[head++]
+    const neighbors = getHexNeighbors(curr.col, curr.row, state.cols, maxRow)
+    for (const n of neighbors) {
+      if (state.showcaseHidden[n.col][n.row]) {
+        continue
+      }
+      if (state.showcaseRole[n.col][n.row] === 0) {
+        return true
+      }
+      const key = n.col * maxRow + n.row
+      if (!visited.has(key)) {
+        visited.add(key)
+        queue.push(n)
+      }
+    }
+  }
+
+  return false
+}
+
+export function openHeroPhotoWindow(
+  state: HeroHexFieldState,
+  rect: HeroPhotoWindowRect,
+  transitionDurationMs: number,
+  now: number,
+  rng: () => number = Math.random
+): HeroShowcaseTransitionResult {
+  const safeTotalMs = Number.isFinite(transitionDurationMs) ? Math.max(0, Math.round(transitionDurationMs)) : 0
+  if (!isRectValid(rect) || state.cols <= 0 || state.solidBottomRow <= 0) {
+    return { changed: false, totalDurationMs: 0 }
+  }
+
+  const oldSnapshot = createBooleanMatrix(state.cols, state.totalRows, false)
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < state.totalRows; r++) {
+      oldSnapshot[c][r] = state.showcaseHidden[c][r]
+    }
+  }
+
+  const { coreCount, ring1, ring2 } = computeShowcaseRoles(state, rect, 2)
+  if (coreCount === 0) {
+    return { changed: false, totalDurationMs: 0 }
+  }
+
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < state.totalRows; r++) {
+      state.showcaseHidden[c][r] = r < state.solidBottomRow && state.showcaseRole[c][r] === 1
+    }
+  }
+
+  for (const cell of ring1) {
+    state.showcaseHidden[cell.col][cell.row] = rng() < 0.62
+  }
+  for (const cell of ring2) {
+    state.showcaseHidden[cell.col][cell.row] = rng() < 0.26
+  }
+
+  repairShowcaseHole(state)
+
+  const totalRimCells = ring1.length + ring2.length
+  let hiddenRimCount = 0
+  for (const cell of ring1) {
+    if (state.showcaseHidden[cell.col][cell.row]) {
+      hiddenRimCount++
+    }
+  }
+  for (const cell of ring2) {
+    if (state.showcaseHidden[cell.col][cell.row]) {
+      hiddenRimCount++
+    }
+  }
+
+  const perHexMs = safeTotalMs <= 0 ? 0 : Math.max(180, Math.round(safeTotalMs * 0.55))
+  const waveSpanMs = safeTotalMs <= 0 ? 0 : Math.max(0, safeTotalMs - perHexMs)
+  const restMs = Math.min(350, Math.round(perHexMs * 0.25))
+  let changed = false
+
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < state.totalRows; r++) {
+      const didFlip = oldSnapshot[c][r] !== state.showcaseHidden[c][r]
+      if (
+        !didFlip &&
+        state.toProgress[c][r] ===
+          (state.baseActive[c][r] && !state.cursorHidden[c][r] && !state.showcaseHidden[c][r] ? 1 : 0)
+      ) {
+        continue
+      }
+      const { cx, cy } = getHeroCellCenter(c, r, state.profile)
+      const normDist = computeShowcaseWaveRatio(cx, cy, rect)
+      const wavePos = Math.max(0, Math.min(1, normDist + (rng() - 0.5) * 0.2))
+      const delayMs = Math.round(wavePos * waveSpanMs)
+      if (didFlip) {
+        state.showcaseAnimationEndAt[c][r] = now + delayMs + perHexMs
+        state.showcaseCooldownUntil[c][r] = now + delayMs + perHexMs + restMs
+      }
+      if (syncCellTransition(state, c, r, now, perHexMs, delayMs)) {
+        changed = true
+      }
+    }
+  }
+
+  state.showcaseOpen = true
+  state.showcaseRect = { ...rect }
+  state.showcaseTargetRimCount = Math.max(hiddenRimCount, Math.round(totalRimCells * 0.44))
+
+  return { changed, totalDurationMs: safeTotalMs }
+}
+
+export function repositionOpenShowcaseWindow(
+  state: HeroHexFieldState,
+  rect: HeroPhotoWindowRect,
+  now: number,
+  rng: () => number = Math.random
+): boolean {
+  if (!state.showcaseOpen) {
+    return false
+  }
+  const result = openHeroPhotoWindow(state, rect, 260, now, rng)
+  return result.changed
+}
+
+export function closeHeroPhotoWindow(
+  state: HeroHexFieldState,
+  transitionDurationMs: number,
+  now: number,
+  rng: () => number = Math.random
+): HeroShowcaseTransitionResult {
+  const safeTotalMs = Number.isFinite(transitionDurationMs) ? Math.max(0, Math.round(transitionDurationMs)) : 0
+  const rect = state.showcaseRect
+  const perHexMs = safeTotalMs <= 0 ? 0 : Math.max(180, Math.round(safeTotalMs * 0.55))
+  const waveSpanMs = safeTotalMs <= 0 ? 0 : Math.max(0, safeTotalMs - perHexMs)
+  const restMs = Math.min(350, Math.round(perHexMs * 0.25))
+  let changed = false
+
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < state.totalRows; r++) {
+      const wasHidden = state.showcaseHidden[c][r]
+      state.showcaseHidden[c][r] = false
+      state.showcaseRole[c][r] = 0
+      if (!wasHidden) {
+        continue
+      }
+      let delayMs = 0
+      if (rect && waveSpanMs > 0) {
+        const { cx, cy } = getHeroCellCenter(c, r, state.profile)
+        const invDist = Math.max(0, 1 - computeShowcaseWaveRatio(cx, cy, rect))
+        const wavePos = Math.max(0, Math.min(1, invDist + (rng() - 0.5) * 0.2))
+        delayMs = Math.round(wavePos * waveSpanMs)
+      }
+      state.showcaseAnimationEndAt[c][r] = now + delayMs + perHexMs
+      state.showcaseCooldownUntil[c][r] = now + delayMs + perHexMs + restMs
+      if (syncCellTransition(state, c, r, now, perHexMs, delayMs)) {
+        changed = true
+      }
+    }
+  }
+
+  state.showcaseOpen = false
+  state.showcaseRect = null
+  state.showcaseTargetRimCount = 0
+
+  return { changed, totalDurationMs: safeTotalMs }
+}
+
+export function tickShowcaseEdge(
+  state: HeroHexFieldState,
+  now: number,
+  rng: () => number = Math.random,
+  animationDurationMs: number = HERO_FRINGE_ANIMATION_DURATION_MS
+): HeroShowcaseEdgeResult | null {
+  if (!state.showcaseOpen || !state.showcaseRect || state.cols <= 0 || state.solidBottomRow <= 0) {
+    return null
+  }
+
+  const maxRow = state.solidBottomRow
+  const erodeCandidates: Array<HexCellCoord & { weight: number }> = []
+  const regrowCandidates: Array<HexCellCoord & { weight: number }> = []
+  let hasOutsideSeed = false
+  let hiddenRimCount = 0
+
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < maxRow; r++) {
+      if (state.showcaseRole[c][r] === 0 && !state.showcaseHidden[c][r]) {
+        hasOutsideSeed = true
+      } else if (state.showcaseRole[c][r] === 2 && state.showcaseHidden[c][r]) {
+        hiddenRimCount++
+      }
+    }
+  }
+
+  for (let c = 0; c < state.cols; c++) {
+    for (let r = 0; r < maxRow; r++) {
+      if (state.showcaseRole[c][r] !== 2) {
+        continue
+      }
+      if (now < state.showcaseCooldownUntil[c][r]) {
+        continue
+      }
+      const neighbors = getHexNeighbors(c, r, state.cols, maxRow)
+      if (!state.showcaseHidden[c][r]) {
+        const bordersHole = neighbors.some((n) => state.showcaseHidden[n.col][n.row])
+        if (!bordersHole) {
+          continue
+        }
+        let keepsOutsideReach = true
+        if (hasOutsideSeed) {
+          state.showcaseHidden[c][r] = true
+          for (const n of neighbors) {
+            if (
+              state.showcaseRole[n.col][n.row] === 2 &&
+              !state.showcaseHidden[n.col][n.row] &&
+              !canShowcaseSolidReachOutside(state, n.col, n.row)
+            ) {
+              keepsOutsideReach = false
+              break
+            }
+          }
+          state.showcaseHidden[c][r] = false
+        }
+        if (keepsOutsideReach) {
+          const bordersCore = neighbors.some((n) => state.showcaseRole[n.col][n.row] === 1)
+          erodeCandidates.push({
+            col: c,
+            row: r,
+            weight: bordersCore ? 3 : 1
+          })
+        }
+      } else {
+        const bordersSolid = neighbors.some((n) => !state.showcaseHidden[n.col][n.row])
+        if (!bordersSolid) {
+          continue
+        }
+        state.showcaseHidden[c][r] = false
+        let keepsCoreConnectivity = true
+        for (const n of neighbors) {
+          if (
+            state.showcaseRole[n.col][n.row] === 2 &&
+            state.showcaseHidden[n.col][n.row] &&
+            !canShowcaseRimReachCore(state, n.col, n.row)
+          ) {
+            keepsCoreConnectivity = false
+            break
+          }
+        }
+        state.showcaseHidden[c][r] = true
+        if (keepsCoreConnectivity) {
+          const bordersOutside = neighbors.some((n) => state.showcaseRole[n.col][n.row] === 0)
+          regrowCandidates.push({
+            col: c,
+            row: r,
+            weight: bordersOutside ? 3 : 1
+          })
+        }
+      }
+    }
+  }
+
+  if (erodeCandidates.length === 0 && regrowCandidates.length === 0) {
+    return null
+  }
+
+  let shouldErode = false
+  if (erodeCandidates.length > 0 && regrowCandidates.length > 0) {
+    let erodeProb = 0.5
+    if (hiddenRimCount < state.showcaseTargetRimCount) {
+      erodeProb = 0.62
+    } else if (hiddenRimCount > state.showcaseTargetRimCount) {
+      erodeProb = 0.38
+    }
+    shouldErode = rng() < erodeProb
+  } else {
+    shouldErode = erodeCandidates.length > 0
+  }
+
+  const chosen = shouldErode
+    ? pickWeightedCandidate(erodeCandidates, rng)
+    : pickWeightedCandidate(regrowCandidates, rng)
+
+  const safeDurationMs = Number.isFinite(animationDurationMs)
+    ? Math.max(0, Math.round(animationDurationMs))
+    : HERO_FRINGE_ANIMATION_DURATION_MS
+  const restMs = Math.min(400, Math.round(safeDurationMs * 0.25))
+
+  state.showcaseHidden[chosen.col][chosen.row] = shouldErode
+  state.showcaseAnimationEndAt[chosen.col][chosen.row] = now + safeDurationMs
+  state.showcaseCooldownUntil[chosen.col][chosen.row] = now + safeDurationMs + restMs
+  syncCellTransition(state, chosen.col, chosen.row, now, safeDurationMs)
+
+  return {
+    col: chosen.col,
+    row: chosen.row,
+    showcaseHidden: shouldErode
+  }
 }
