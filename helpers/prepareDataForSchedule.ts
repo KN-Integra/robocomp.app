@@ -1,3 +1,7 @@
+import { pickLocalizedText } from '~/helpers/i18n'
+import { UI_TRANSLATIONS } from '~/settings/i18n'
+
+import type { Locale } from '~/helpers/i18n'
 import type { Schedule } from '~/server/api/schedule/index.get'
 
 const getColorForScheduleType = (type: string): string => {
@@ -16,18 +20,19 @@ const getColorForScheduleType = (type: string): string => {
   }
 }
 
-const EVENT_TYPE = {
+const DB_EVENT_TYPE = {
   eliminations: 'Eliminacje',
   calibration: 'Kalibracja',
   presentations: 'Prezentacje',
   finals: 'Finał',
   organizational: 'Organizacyjne'
-}
+} as const
 
 export default function prepareDataForSchedule(
   scheduleName: 'robots' | 'events',
   data: Schedule[],
-  scheduleTypes: string[]
+  scheduleTypes: string[],
+  locale: Locale = 'pl'
 ) {
   const annotationData = data.filter((schedule) => schedule.type === 'organizational')
 
@@ -40,8 +45,8 @@ export default function prepareDataForSchedule(
     .map((s) => {
       let category = s.name
 
-      if (s.type in EVENT_TYPE) {
-        category = category.replace(EVENT_TYPE[s.type as keyof typeof EVENT_TYPE] + ' ', '')
+      if (s.type in DB_EVENT_TYPE) {
+        category = category.replace(DB_EVENT_TYPE[s.type as keyof typeof DB_EVENT_TYPE] + ' ', '')
       }
 
       return { ...s, category }
@@ -79,6 +84,8 @@ export default function prepareDataForSchedule(
     throw new Error('Failed to find ROBOCOMP start or end date')
   }
 
+  const scheduleTranslations = UI_TRANSLATIONS.widgets.charts.scheduleTypes
+
   const datasets = scheduleTypes.map((type) => {
     const typeEvents = scheduleData.filter((s) => s.type === type)
 
@@ -89,9 +96,14 @@ export default function prepareDataForSchedule(
       return schedule ? [new Date(schedule.start_date).getTime(), new Date(schedule.end_date).getTime()] : null
     })
 
+    const label =
+      type in scheduleTranslations
+        ? pickLocalizedText(scheduleTranslations[type as keyof typeof scheduleTranslations], locale)
+        : type
+
     return {
       typeEvents,
-      label: EVENT_TYPE[type as keyof typeof EVENT_TYPE] || type,
+      label,
       backgroundColor: color,
       data: dataPoints
     }

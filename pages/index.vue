@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import EmptyDoc from '~/components/slots/empty-doc.vue'
 import NotFound from '~/components/slots/not-found.vue'
+import { UI_TRANSLATIONS } from '~/settings/i18n'
 
 definePageMeta({
   layout: 'index-page'
 })
 
-useHead({
-  title: 'Festiwal Robotyki ROBOCOMP'
-})
+const { t } = useLocale()
+useLocalizedContentHead(() => t(UI_TRANSLATIONS.meta.homeTitle))
 </script>
 
 <template>
   <div class="index-page content-page markdown-content flex flex-col flex-1">
     <main class="container mx-auto my-8 px-4 lg:px-0 flex-1">
-      <content-doc>
+      <content-doc :head="false">
         <template #not-found>
           <not-found />
         </template>
@@ -24,8 +24,5 @@ useHead({
         </template>
       </content-doc>
     </main>
-
-    <BigFooter class="mt-auto" logo-size="small" />
-    <AppFooter />
   </div>
 </template>

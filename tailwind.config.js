@@ -16,9 +16,26 @@ module.exports = {
   ],
   darkMode: ['class', '[class="dark-mode"]'],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        robocomp: {
+          'blue': 'rgb(var(--robocomp-blue) / <alpha-value>)',
+          'red': 'rgb(var(--robocomp-red) / <alpha-value>)',
+          'black': 'rgb(var(--robocomp-black) / <alpha-value>)',
+          'dark-1': 'rgb(var(--robocomp-dark-1) / <alpha-value>)',
+          'dark-2': 'rgb(var(--robocomp-dark-2) / <alpha-value>)',
+          'dark-3': 'rgb(var(--robocomp-dark-3) / <alpha-value>)',
+          'white': 'rgb(var(--robocomp-white) / <alpha-value>)',
+          'light-1': 'rgb(var(--robocomp-light-1) / <alpha-value>)',
+          'light-2': 'rgb(var(--robocomp-light-2) / <alpha-value>)'
+        }
+      }
+    },
     fontFamily: {
-      display: '"Red Hat Display", sans-serif'
+      sans: ['"Oxanium"', 'sans-serif'],
+      display: ['"Oxanium"', 'sans-serif'],
+      oxanium: ['"Oxanium"', 'sans-serif'],
+      orbitron: ['"Orbitron"', 'sans-serif']
     },
     backgroundImage: {
       'gradient-light': 'linear-gradient(180deg, rgba(251, 146, 60, 0.25) 0%, rgba(251, 146, 60, 0.75) 100%)',

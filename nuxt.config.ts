@@ -169,6 +169,16 @@ export default defineNuxtConfig({
     }
   }, */
 
+  nitro: {
+    publicAssets: [
+      {
+        dir: resolve(__dirname, 'content/content/_snippets/organizators'),
+        baseURL: '/organizers-media',
+        maxAge: 60 * 60 * 24 * 7
+      }
+    ]
+  },
+
   routeRules: {
     '/v1/**': {
       cors: true,
@@ -206,14 +216,36 @@ export default defineNuxtConfig({
     fallback: 'dark'
   }, */
 
+  ignore: ['**/importer_organizators', '**/importer_organizators/**'],
+
+  vite: {
+    server: {
+      fs: {
+        deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/importer_organizators/**']
+      },
+      watch: {
+        ignored: ['**/.git/**', '**/node_modules/**', '**/importer_organizators/**']
+      }
+    }
+  },
+
   content: {
     documentDriven: true,
-    ignores: ['README.md', 'LICENSE.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md'],
+    ignores: [
+      'README.md',
+      'LICENSE.md',
+      'CHANGELOG.md',
+      'CONTRIBUTING.md',
+      'CODE_OF_CONDUCT.md',
+      'SECURITY.md',
+      '/importer_organizators(/|$)'
+    ],
     sources: {
       content: {
         driver: 'fs',
         prefix: '',
-        base: resolve(__dirname, 'content/content')
+        base: resolve(__dirname, 'content/content'),
+        ignore: ['**/node_modules/**', '**/.git/**', '**/importer_organizators', '**/importer_organizators/**']
       }
     }
   },

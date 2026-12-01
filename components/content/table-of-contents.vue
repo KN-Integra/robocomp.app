@@ -1,70 +1,61 @@
-<script lang="ts">
+<script setup lang="ts">
 // @ts-expect-error - Vue 3 Treeview has no types
 import Tree from 'vue3-treeview'
 
+import { extractLocalizedTocLinks } from '~/helpers/extractLocalizedToc'
 import { flatToCtoTree } from '~/helpers/nestedTocToFlat'
+import { UI_TRANSLATIONS } from '~/settings/i18n'
 
+import type { MdcAstNode } from '~/helpers/extractLocalizedToc'
 import type { ToCFlatNode } from '~/types'
 
-interface TableOfContentsData {
-  nodes: { [key: string]: ToCFlatNode }
-  config: {
-    roots: string[]
-    keyboardNavigation: boolean
-    editable: boolean
-  }
-}
+const { page } = useContent()
+const { locale, t } = useLocale()
 
-export default {
-  name: 'TableOfContents',
-  components: {
-    Tree
-  },
-  setup() {
-    const {
-      toc: { value }
-    } = useContent()
+const nodes = ref<{ [key: string]: ToCFlatNode }>({})
+const config = ref<{
+  roots: string[]
+  keyboardNavigation: boolean
+  editable: boolean
+}>({
+  roots: [],
+  keyboardNavigation: true,
+  editable: false
+})
 
-    if (!value) return {}
-
-    return {
-      links: value.links
-    }
-  },
-  data: (): TableOfContentsData => ({
-    nodes: {},
-    config: {
-      roots: [],
-      keyboardNavigation: true,
-      editable: false
-    }
-  }),
-  mounted() {
-    this.$data.nodes = flatToCtoTree(this.links)
-    this.$data.config.roots = Object.values(this.$data.nodes)
+watch(
+  [() => page.value?.body, locale],
+  ([body, activeLocale]) => {
+    const localizedLinks = extractLocalizedTocLinks(body as MdcAstNode | null | undefined, activeLocale)
+    const treeNodes = flatToCtoTree(localizedLinks)
+    nodes.value = treeNodes
+    config.value.roots = Object.values(treeNodes)
       .filter((node) => node.parent === null)
       .map((node) => node.id)
   },
-  methods: {
-    onNodeClick(node: ToCFlatNode | null) {
-      if (!node) return
+  { immediate: true }
+)
 
-      const element = document.querySelector(`[href="#${node.id}"]`)
-
-      if (!element) return
-
-      element.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      })
-    }
+function onNodeClick(node: ToCFlatNode | null) {
+  if (!node) {
+    return
   }
+
+  const element = document.querySelector(`[href="#${node.id}"]`) || document.getElementById(node.id)
+  if (!element) {
+    return
+  }
+
+  element.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  })
 }
 </script>
 
 <template>
   <div class="border rounded-lg p-4 shadow-md bg-neutral-800 border-neutral-700">
-    <span class="text-sm text-neutral-500">Spis treści</span>
+    <span class="text-sm text-neutral-500">{{ t(UI_TRANSLATIONS.toc.title) }}</span>
 
     <tree :nodes="nodes" :config="config" @node-focus="onNodeClick" />
   </div>

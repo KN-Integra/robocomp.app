@@ -3,14 +3,15 @@ import { H3Error } from 'h3'
 import { Chart } from 'vue-chartjs'
 
 import prepareDataForSchedule from '~/helpers/prepareDataForSchedule'
-import CHART_OPTIONS from '~/settings/charts/schedule.chart'
+import { createScheduleChartOptions } from '~/settings/charts/schedule.chart'
 
-import type { ScheduleResponse } from '~/server/api/schedule/index.get'
+import type { Schedule, ScheduleResponse } from '~/server/api/schedule/index.get'
 import type { Dataset } from '~/types'
 
-const key = ref((Math.random() * 10).toString())
+const { locale } = useLocale()
 
-const interval = ref(null as null | number)
+const key = ref((Math.random() * 10).toString())
+const interval = ref<ReturnType<typeof setInterval> | null>(null)
 
 const $props = defineProps<{
   scheduleName: 'robots' | 'events'
@@ -19,13 +20,50 @@ const $props = defineProps<{
   chartConfig?: Record<string, unknown>
 }>()
 
+const rawSchedule = ref<Schedule[] | null>(null)
+const rawScheduleTypes = ref<string[]>([])
+
 const chartData = ref({
   labels: [] as string[],
-  // datasets: [{ data: [Date.now(), Date.now() + (60 * 60 * 1000) / 2, Date.now() - 60 * 60 * 1000] }]
   datasets: [] as Dataset[]
 })
 
-const chartOptions = ref(CHART_OPTIONS)
+const chartOptions = ref(createScheduleChartOptions(locale.value))
+
+function applyScheduleData(): void {
+  const nextOptions = createScheduleChartOptions(locale.value)
+
+  if ($props.chartLabels && $props.chartDatasets && $props.chartConfig) {
+    chartData.value.labels = $props.chartLabels
+    nextOptions.plugins.annotation.annotations = $props.chartConfig.annotations as Record<string, unknown>
+    nextOptions.scales.y.min = $props.chartConfig.yMin as number
+    nextOptions.scales.y.max = $props.chartConfig.yMax as number
+    chartData.value.datasets = $props.chartDatasets
+    chartOptions.value = nextOptions
+    key.value = (Math.random() * 10).toString()
+    return
+  }
+
+  if (!rawSchedule.value) {
+    return
+  }
+
+  const data = prepareDataForSchedule(
+    $props.scheduleName,
+    rawSchedule.value,
+    rawScheduleTypes.value.filter((s) => s !== 'organizational'),
+    locale.value
+  )
+
+  chartData.value.labels = data.labels
+  nextOptions.plugins.annotation.annotations = data.annotations
+  nextOptions.scales.y.min = data.eventStartDate
+  nextOptions.scales.y.max = data.eventEndDate
+  chartData.value.datasets = data.datasets as unknown as Dataset[]
+  chartOptions.value = nextOptions
+
+  key.value = (Math.random() * 10).toString()
+}
 
 useLazyAsyncData(`${$props.scheduleName}-schedule`, async () => {
   if (import.meta.server) {
@@ -33,13 +71,7 @@ useLazyAsyncData(`${$props.scheduleName}-schedule`, async () => {
   }
 
   if ($props.chartLabels && $props.chartDatasets && $props.chartConfig) {
-    chartData.value.labels = $props.chartLabels
-    chartOptions.value.plugins.annotation.annotations = $props.chartConfig.annotations as any
-    chartOptions.value.scales.y.min = $props.chartConfig.yMin as any
-    chartOptions.value.scales.y.max = $props.chartConfig.yMax as any
-    chartData.value.datasets = $props.chartDatasets
-
-    key.value = (Math.random() * 10).toString()
+    applyScheduleData()
     return null
   }
 
@@ -49,20 +81,14 @@ useLazyAsyncData(`${$props.scheduleName}-schedule`, async () => {
     return null
   }
 
-  const {
-    results: schedule,
-    scheduleTypes,
-  } = (response as ScheduleResponse).data
+  const { results: schedule, scheduleTypes } = (response as ScheduleResponse).data
+  rawSchedule.value = schedule
+  rawScheduleTypes.value = scheduleTypes
+  applyScheduleData()
+})
 
-  const data = prepareDataForSchedule($props.scheduleName, schedule, scheduleTypes.filter((s) => s !== 'organizational'))
-
-  chartData.value.labels = data.labels
-  chartOptions.value.plugins.annotation.annotations = data.annotations
-  chartOptions.value.scales.y.min = data.eventStartDate
-  chartOptions.value.scales.y.max = data.eventEndDate
-  chartData.value.datasets = data.datasets
-
-  key.value = (Math.random() * 10).toString()
+watch(locale, () => {
+  applyScheduleData()
 })
 
 onMounted(() => {
@@ -70,7 +96,6 @@ onMounted(() => {
     return
   }
 
-  // refresh data every minute
   if (!$props.scheduleName) {
     return
   }
@@ -83,9 +108,12 @@ onMounted(() => {
     return
   }
 
-  setInterval(() => {
-    refreshNuxtData(`${$props.scheduleName}-schedule`)
-  }, 5 * 60 * 1000)
+  interval.value = setInterval(
+    () => {
+      refreshNuxtData(`${$props.scheduleName}-schedule`)
+    },
+    5 * 60 * 1000
+  )
 })
 
 onUnmounted(() => {

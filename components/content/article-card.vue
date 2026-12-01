@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { UI_TRANSLATIONS } from '~/settings/i18n'
+
 import type { Article } from '~/types'
+
+const { dateLocale, t } = useLocale()
 
 const $props = defineProps({
   article: {
@@ -25,7 +29,7 @@ const $props = defineProps({
       </h5>
 
       <span class="mb-4 text-sm font-light text-neutral-700 dark:text-neutral-400">
-        {{ new Date($props.article.createdAt).toLocaleString() }} &middot; {{ $props.article.author }}
+        {{ new Date($props.article.createdAt).toLocaleString(dateLocale) }} &middot; {{ $props.article.author }}
       </span>
     </div>
 
@@ -33,12 +37,15 @@ const $props = defineProps({
       {{ $props.article.description }}
     </p>
 
-    <div v-if="$props.article.tags && $props.article.tags.length" class="text-sm text-neutral-700 dark:text-neutral-400">
-      Tagi: {{ $props.article.tags.join(', ') }}
+    <div
+      v-if="$props.article.tags && $props.article.tags.length"
+      class="text-sm text-neutral-700 dark:text-neutral-400"
+    >
+      {{ t(UI_TRANSLATIONS.articles.tags) }} {{ $props.article.tags.join(', ') }}
     </div>
 
     <div class="text-xs font-light text-neutral-700 dark:text-neutral-400">
-      Ostatnia modyfikacja: {{ new Date($props.article.lastmod).toLocaleString() }}
+      {{ t(UI_TRANSLATIONS.articles.lastModified) }} {{ new Date($props.article.lastmod).toLocaleString(dateLocale) }}
     </div>
   </nuxt-link>
 </template>

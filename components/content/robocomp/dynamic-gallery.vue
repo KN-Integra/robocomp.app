@@ -2,16 +2,18 @@
 import { FwbAccordion, FwbAccordionContent, FwbAccordionHeader, FwbAccordionPanel } from 'flowbite-vue'
 import { H3Error } from 'h3'
 
+import getSizeNameFromSize from '~/helpers/getSizeNameFromSize'
+import { UI_TRANSLATIONS } from '~/settings/i18n'
+
 import type { AlbumResponse } from '~/server/api/meta/albums.get'
 
-import getSizeNameFromSize from '~/helpers/getSizeNameFromSize'
-
+const { t } = useLocale()
 const { data: galleryData, status } = useLazyFetch<AlbumResponse | H3Error>('/api/meta/albums')
 </script>
 
 <template>
   <lazy-client-only>
-    <span v-if="status === 'pending'">Ładowanie...</span>
+    <span v-if="status === 'pending'">{{ t(UI_TRANSLATIONS.widgets.loading) }}</span>
 
     <fwb-accordion
       v-else-if="status === 'success' && galleryData && !(galleryData instanceof H3Error)"
@@ -21,12 +23,14 @@ const { data: galleryData, status } = useLazyFetch<AlbumResponse | H3Error>('/ap
     >
       <fwb-accordion-panel v-for="yearData in galleryData.data" :key="yearData.name">
         <fwb-accordion-header class="fwb-accorion-header header-shadow before:bg-sky-400">
-          <h3 class="block w-max !text-white !text-2xl !m-0 !font-normal">Edycja {{ yearData.name }}</h3>
+          <h3 class="block w-max !text-white !text-2xl !m-0 !font-normal">
+            {{ t(UI_TRANSLATIONS.widgets.gallery.edition, { name: yearData.name }) }}
+          </h3>
         </fwb-accordion-header>
 
         <fwb-accordion-content class="fwb-accordion-content">
           <NuxtLink :to="yearData.link" class="!block underline text-lg mb-4" target="_blank">
-            Galeria na Facebooku
+            {{ t(UI_TRANSLATIONS.widgets.gallery.facebookGallery) }}
           </NuxtLink>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
