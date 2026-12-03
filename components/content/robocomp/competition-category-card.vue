@@ -46,7 +46,7 @@ const activeSlotName = computed<'pl' | 'en' | 'default'>(() => {
     class="w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] flex flex-col bg-transparent border border-robocomp-blue/50 p-5 gap-4 rounded-sm"
   >
     <div class="flex items-center gap-3.5">
-      <div class="w-11 h-11 shrink-0 rounded-sm bg-robocomp-white/95 p-1.5 flex items-center justify-center">
+      <div class="w-11 h-11 shrink-0 flex items-center justify-center">
         <img :src="props.iconSrc" :alt="resolvedTitle" loading="lazy" class="w-full h-full object-contain" />
       </div>
 
@@ -55,7 +55,7 @@ const activeSlotName = computed<'pl' | 'en' | 'default'>(() => {
       </h3>
     </div>
 
-    <div class="category-photo-frame w-full aspect-square overflow-hidden rounded-sm bg-robocomp-white/95">
+    <div class="category-photo-frame w-full aspect-square overflow-hidden rounded-sm">
       <img :src="props.photoSrc" :alt="resolvedTitle" loading="lazy" class="w-full h-full object-cover" />
     </div>
 

@@ -3,16 +3,27 @@
     <div
       class="w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20 py-6 flex flex-col md:flex-row items-center justify-between gap-4"
     >
-      <div class="footer-copy text-sm">
-        © {{ currentYear }}
-        <NuxtLink
-          to="http://www.integra.agh.edu.pl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="footer-link no-underline cursor-pointer transition-colors duration-200"
+      <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-8">
+        <div class="footer-copy text-sm shrink-0">
+          © {{ currentYear }}
+          <NuxtLink
+            to="http://www.integra.agh.edu.pl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-link no-underline cursor-pointer transition-colors duration-200"
+          >
+            KN Integra
+          </NuxtLink>
+        </div>
+
+        <ContentRenderer
+          v-if="footerDoc"
+          :value="footerDoc"
+          :excerpt="false"
+          class="footer-md-content font-oxanium text-robocomp-white text-xs sm:text-sm leading-snug"
         >
-          KN Integra
-        </NuxtLink>
+          <template #empty></template>
+        </ContentRenderer>
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-5 sm:gap-7">
@@ -86,6 +97,14 @@ const { t } = useLocale()
 const navigation = useState<NavigationPreferences>('robocomp-navigation', () => DEFAULT_NAVIGATION)
 const currentYear = new Date().getFullYear()
 
+const { data: footerDoc } = await useAsyncData('layout-footer-content', async () => {
+  try {
+    return await queryContent().where({ _path: '/footer' }).findOne()
+  } catch {
+    return null
+  }
+})
+
 const footerLinks = computed(() =>
   navigation.value.footer.map((item) => ({
     name: t(item.label),
@@ -107,5 +126,32 @@ const footerLinks = computed(() =>
 
 .footer-link:hover {
   color: rgb(var(--robocomp-white));
+}
+
+.footer-md-content,
+.footer-md-content p {
+  margin: 0;
+  font-family: Oxanium, sans-serif;
+  text-align: center;
+  color: rgb(var(--robocomp-white));
+}
+
+@media (width >= 640px) {
+  .footer-md-content,
+  .footer-md-content p {
+    text-align: left;
+  }
+}
+
+.footer-md-content a {
+  color: rgb(var(--robocomp-white));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.2s ease;
+}
+
+.footer-md-content a:hover,
+.footer-md-content a:focus-visible {
+  color: rgb(var(--robocomp-blue));
 }
 </style>

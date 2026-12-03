@@ -270,12 +270,12 @@ export const UI_TRANSLATIONS = {
         en: 'Number of Robots'
       },
       avgParticipants: {
-        pl: 'Średnia Ilość Zawodników',
-        en: 'Average Participants'
+        pl: 'Średnia Ilość Zawodników na Drużynę',
+        en: 'Average Participants per Team'
       },
       avgRobots: {
-        pl: 'Średnia Ilość Robotów',
-        en: 'Average Robots'
+        pl: 'Średnia Ilość Robotów na Drużynę',
+        en: 'Average Robots per Team'
       }
     },
     gallery: {
