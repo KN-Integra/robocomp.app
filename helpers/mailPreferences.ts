@@ -10,6 +10,7 @@ export interface ContactOrganizerMailTemplate {
 }
 
 export interface ContactConfirmationMailTemplate {
+  replyTo?: string
   subjectPrefix: LocalizedValue
   heading: LocalizedValue
   intro: LocalizedValue
@@ -74,6 +75,7 @@ export const FALLBACK_MAIL_PREFERENCES: MailPreferences = {
       footer: 'Odpowiedz bezpośrednio na tę wiadomość, aby skontaktować się z nadawcą.'
     },
     confirmation: {
+      replyTo: 'kontakt@robocomp.dev',
       subjectPrefix: {
         pl: '[ROBOCOMP] Potwierdzenie otrzymania wiadomości:',
         en: '[ROBOCOMP] Confirmation of your message:'
@@ -142,6 +144,9 @@ function cloneMailPreferences(prefs: MailPreferences): MailPreferences {
       to: prefs.contactForm.to,
       organizer: { ...prefs.contactForm.organizer },
       confirmation: {
+        ...(typeof prefs.contactForm.confirmation.replyTo === 'string'
+          ? { replyTo: prefs.contactForm.confirmation.replyTo }
+          : {}),
         subjectPrefix: cloneLocalizedValue(prefs.contactForm.confirmation.subjectPrefix),
         heading: cloneLocalizedValue(prefs.contactForm.confirmation.heading),
         intro: cloneLocalizedValue(prefs.contactForm.confirmation.intro),
@@ -304,6 +309,10 @@ export function normalizeMailPreferences(
         footer: normalizeTextSetting(rawOrganizer.footer, fallback.contactForm.organizer.footer, true, 1000)
       },
       confirmation: {
+        replyTo: normalizeEmailSetting(
+          rawConfirmation.replyTo,
+          fallback.contactForm.confirmation.replyTo ?? fallback.contactForm.to
+        ),
         subjectPrefix: normalizeLocalizedMailSetting(
           rawConfirmation.subjectPrefix,
           fallback.contactForm.confirmation.subjectPrefix,

@@ -145,7 +145,7 @@ export function buildContactConfirmationMail(
   return {
     from: formatFromHeader(prefs),
     to: sanitizeHeaderValue(payload.email),
-    replyTo: sanitizeHeaderValue(to),
+    replyTo: sanitizeHeaderValue(confirmation.replyTo || to),
     subject,
     text,
     html

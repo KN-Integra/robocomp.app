@@ -28,18 +28,17 @@
 
       <div class="flex flex-wrap items-center justify-center gap-5 sm:gap-7">
         <div class="inline-flex items-center gap-5">
-          <!-- TODO: Podmienić na docelowy adres LinkedIn i dodać target="_blank" -->
-          <a
-            href="#"
+          <NuxtLink
+            to="https://www.linkedin.com/company/robocomp-festival/home/"
+            target="_blank"
             rel="noopener noreferrer"
             class="footer-link no-underline cursor-pointer inline-flex items-center transition-colors duration-200"
-            @click.prevent
           >
             <span class="sr-only">LinkedIn</span>
             <lazy-client-only>
               <fa-icon icon="fa-brands fa-linkedin" class="h-5 w-5" />
             </lazy-client-only>
-          </a>
+          </NuxtLink>
 
           <NuxtLink
             to="https://fb.com/festiwal.robocomp"
