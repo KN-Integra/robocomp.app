@@ -13,9 +13,10 @@ import {
 
 describe('mail preferences', () => {
   it('loads default mail preferences from content/preferences/mail.json', () => {
-    expect(DEFAULT_MAIL_PREFERENCES.from).toBe('noreply@example.com')
+    expect(DEFAULT_MAIL_PREFERENCES.from).toBe('noreply@robocomp.dev')
     expect(DEFAULT_MAIL_PREFERENCES.fromName).toBe('Festiwal Robotyki ROBOCOMP')
-    expect(DEFAULT_MAIL_PREFERENCES.contactForm.to).toBe('kontakt@example.com')
+    expect(DEFAULT_MAIL_PREFERENCES.contactForm.to).toBe('kontakt@robocomp.dev')
+    expect(DEFAULT_MAIL_PREFERENCES.contactForm.confirmation.replyTo).toBe('kontakt@robocomp.dev')
     expect(DEFAULT_MAIL_PREFERENCES.contactForm.organizer.subjectPrefix).toBe('[ROBOCOMP Kontakt]')
     expect(DEFAULT_MAIL_PREFERENCES.contactForm.confirmation.heading).toEqual({
       pl: 'Dziękujemy za wiadomość',

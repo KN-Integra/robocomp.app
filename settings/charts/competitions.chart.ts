@@ -36,13 +36,56 @@ const ANNOTATIONS_CONFIG = {
   annotations: {}
 }
 
+function getPaletteBlueColor(): string {
+  if (typeof document !== 'undefined') {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue('--robocomp-blue').trim()
+    if (raw) {
+      const channels = raw.split(/\s+/).filter(Boolean)
+      if (channels.length >= 3) {
+        return `rgb(${channels[0]}, ${channels[1]}, ${channels[2]})`
+      }
+    }
+  }
+
+  return '#00ACDC'
+}
+
 export function createCompetitionsChartOptions(locale: Locale = 'pl') {
+  const paletteBlue = getPaletteBlueColor()
+
   return {
     maintainAspectRatio: false,
+    elements: {
+      arc: {
+        borderWidth: 0,
+        borderColor: 'transparent',
+        hoverBorderWidth: 0
+      }
+    },
     plugins: {
-      legend: { display: true, position: 'right' },
+      legend: {
+        display: true,
+        position: 'right',
+        labels: {
+          color: paletteBlue,
+          boxWidth: 14,
+          boxHeight: 14,
+          padding: 14,
+          font: {
+            family: 'Oxanium, sans-serif',
+            size: 14,
+            weight: 600
+          }
+        }
+      },
       tooltip: {
         enabled: true,
+        titleFont: {
+          family: 'Oxanium, sans-serif'
+        },
+        bodyFont: {
+          family: 'Oxanium, sans-serif'
+        },
         callbacks: {
           label: (ctx: { formattedValue: string }) =>
             ` ${formatLocalizedTemplate(pickLocalizedText(UI_TRANSLATIONS.widgets.charts.robotsCount, locale), {
@@ -52,7 +95,14 @@ export function createCompetitionsChartOptions(locale: Locale = 'pl') {
       },
       annotation: { ...ANNOTATIONS_CONFIG },
       datalabels: {
-        display: true
+        display: true,
+        color: '#FFFFFF',
+        borderWidth: 0,
+        font: {
+          family: 'Oxanium, sans-serif',
+          size: 13,
+          weight: 'bold' as const
+        }
       }
     }
   }

@@ -11,7 +11,8 @@ const props = defineProps<{
   titleEn?: string
   iconSrc: string
   photoSrc: string
-  regulationsUrl: string
+  regulationsUrl?: string
+  regulationsUrls?: string[] | string
   directDownload?: boolean
 }>()
 
@@ -28,7 +29,58 @@ const resolvedTitle = computed(() =>
   )
 )
 
-const encodedUrl = computed(() => encodeURI(props.regulationsUrl))
+const downloadUrls = computed<string[]>(() => {
+  if (Array.isArray(props.regulationsUrls)) {
+    return props.regulationsUrls.filter((url) => typeof url === 'string' && url.trim().length > 0)
+  }
+
+  if (typeof props.regulationsUrls === 'string' && props.regulationsUrls.trim().length > 0) {
+    try {
+      const parsed: unknown = JSON.parse(props.regulationsUrls)
+      if (Array.isArray(parsed)) {
+        return parsed.filter((url): url is string => typeof url === 'string' && url.trim().length > 0)
+      }
+    } catch {
+      return [props.regulationsUrls.trim()]
+    }
+  }
+
+  if (typeof props.regulationsUrl === 'string' && props.regulationsUrl.trim().length > 0) {
+    return [props.regulationsUrl.trim()]
+  }
+
+  return []
+})
+
+function extractFilename(url: string): string {
+  const cleanUrl = url.split('?')[0].split('#')[0]
+  const lastSegment = cleanUrl.split('/').pop()
+  return lastSegment || 'regulations.pdf'
+}
+
+function triggerSingleDownload(url: string): void {
+  const link = document.createElement('a')
+  link.href = encodeURI(url)
+  link.download = extractFilename(url)
+  link.rel = 'noopener noreferrer'
+  link.style.display = 'none'
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+function downloadAllRegulations(): void {
+  downloadUrls.value.forEach((url, index) => {
+    if (index === 0) {
+      triggerSingleDownload(url)
+      return
+    }
+
+    window.setTimeout(() => {
+      triggerSingleDownload(url)
+    }, index * 150)
+  })
+}
 
 const activeSlotName = computed<'pl' | 'en' | 'default'>(() => {
   if (slots.pl || slots.en) {
@@ -46,7 +98,7 @@ const activeSlotName = computed<'pl' | 'en' | 'default'>(() => {
     class="w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] flex flex-col bg-transparent border border-robocomp-blue/50 p-5 gap-4 rounded-sm"
   >
     <div class="flex items-center gap-3.5">
-      <div class="w-11 h-11 shrink-0 rounded-sm bg-robocomp-white/95 p-1.5 flex items-center justify-center">
+      <div class="w-11 h-11 shrink-0 flex items-center justify-center">
         <img :src="props.iconSrc" :alt="resolvedTitle" loading="lazy" class="w-full h-full object-contain" />
       </div>
 
@@ -55,7 +107,7 @@ const activeSlotName = computed<'pl' | 'en' | 'default'>(() => {
       </h3>
     </div>
 
-    <div class="category-photo-frame w-full aspect-square overflow-hidden rounded-sm bg-robocomp-white/95">
+    <div class="category-photo-frame w-full aspect-square overflow-hidden rounded-sm">
       <img :src="props.photoSrc" :alt="resolvedTitle" loading="lazy" class="w-full h-full object-cover" />
     </div>
 
@@ -65,13 +117,25 @@ const activeSlotName = computed<'pl' | 'en' | 'default'>(() => {
       <slot v-else></slot>
     </div>
 
-    <div class="mt-auto pt-2">
+    <div v-if="downloadUrls.length > 0" class="mt-auto pt-2">
+      <button
+        v-if="downloadUrls.length > 1"
+        type="button"
+        class="category-action-btn font-oxanium text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] select-none"
+        @click="downloadAllRegulations"
+      >
+        <lazy-client-only>
+          <fa-icon icon="fa-solid fa-download" class="w-3.5 h-3.5 shrink-0" />
+        </lazy-client-only>
+        <span>{{ t(UI_TRANSLATIONS.about.downloadRegulations) }}</span>
+      </button>
+
       <a
-        v-if="props.directDownload"
-        :href="encodedUrl"
+        v-else
+        :href="encodeURI(downloadUrls[0])"
         target="_blank"
         rel="noopener noreferrer"
-        download
+        :download="extractFilename(downloadUrls[0])"
         class="category-action-btn font-oxanium text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] select-none"
       >
         <lazy-client-only>
@@ -79,17 +143,6 @@ const activeSlotName = computed<'pl' | 'en' | 'default'>(() => {
         </lazy-client-only>
         <span>{{ t(UI_TRANSLATIONS.about.downloadRegulations) }}</span>
       </a>
-
-      <NuxtLink
-        v-else
-        :to="props.regulationsUrl"
-        class="category-action-btn font-oxanium text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] select-none"
-      >
-        <lazy-client-only>
-          <fa-icon icon="fa-solid fa-arrow-up-right-from-square" class="w-3.5 h-3.5 shrink-0" />
-        </lazy-client-only>
-        <span>{{ t(UI_TRANSLATIONS.about.viewRegulations) }}</span>
-      </NuxtLink>
     </div>
   </article>
 </template>

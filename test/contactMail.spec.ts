@@ -15,8 +15,8 @@ describe('contact mail builders', () => {
   it('builds organizer notification mail with replyTo set to sender and escaped HTML', () => {
     const msg = buildContactOrganizerMail(DEFAULT_MAIL_PREFERENCES, samplePayload)
 
-    expect(msg.from).toBe('"Festiwal Robotyki ROBOCOMP" <noreply@example.com>')
-    expect(msg.to).toBe('kontakt@example.com')
+    expect(msg.from).toBe('"Festiwal Robotyki ROBOCOMP" <noreply@robocomp.dev>')
+    expect(msg.to).toBe('kontakt@robocomp.dev')
     expect(msg.replyTo).toBe('"Anna <Nowak>" <anna@example.org>')
     expect(msg.subject).toBe('[ROBOCOMP Kontakt] Współpraca & Sponsoring')
     expect(msg.html).toContain('Nowa wiadomość z formularza kontaktowego')
@@ -26,16 +26,17 @@ describe('contact mail builders', () => {
     expect(msg.text).toContain('anna@example.org')
   })
 
-  it('builds localized confirmation mails in PL and EN', () => {
+  it('builds localized confirmation mails in PL and EN with replyTo kontakt@robocomp.dev', () => {
     const plMail = buildContactConfirmationMail(DEFAULT_MAIL_PREFERENCES, samplePayload, 'pl')
-    expect(plMail.from).toBe('"Festiwal Robotyki ROBOCOMP" <noreply@example.com>')
+    expect(plMail.from).toBe('"Festiwal Robotyki ROBOCOMP" <noreply@robocomp.dev>')
     expect(plMail.to).toBe('anna@example.org')
-    expect(plMail.replyTo).toBe('kontakt@example.com')
+    expect(plMail.replyTo).toBe('kontakt@robocomp.dev')
     expect(plMail.subject).toBe('[ROBOCOMP] Potwierdzenie otrzymania wiadomości: Współpraca & Sponsoring')
     expect(plMail.html).toContain('Dziękujemy za wiadomość')
     expect(plMail.html).toContain('Podsumowanie przesłanej wiadomości:')
 
     const enMail = buildContactConfirmationMail(DEFAULT_MAIL_PREFERENCES, samplePayload, 'en')
+    expect(enMail.replyTo).toBe('kontakt@robocomp.dev')
     expect(enMail.subject).toBe('[ROBOCOMP] Confirmation of your message: Współpraca & Sponsoring')
     expect(enMail.html).toContain('Thank you for your message')
     expect(enMail.html).toContain('Summary of your message:')

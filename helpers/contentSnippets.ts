@@ -80,7 +80,7 @@ export function isExcludedFromSitemap(doc: SitemapDocLike | null | undefined): b
     return true
   }
 
-  if (doc._path === '/main_page') {
+  if (doc._path === '/main_page' || doc._path === '/footer') {
     return true
   }
 
