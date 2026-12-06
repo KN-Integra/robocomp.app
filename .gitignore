@@ -116,3 +116,4 @@ static/sw.js
 .env*.local
 .qodo
 .idea
+.env*
