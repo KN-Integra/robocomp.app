@@ -54,7 +54,7 @@ jobs:
   #         VALIDATE_CSS: true
 
 
-security:
+  security:
     name: Snyk Security
     runs-on: ubuntu-latest
     steps:
