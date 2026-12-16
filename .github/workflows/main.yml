@@ -54,16 +54,16 @@ jobs:
   #         VALIDATE_CSS: true
 
 
-  security:
+security:
     name: Snyk Security
     runs-on: ubuntu-latest
-
     steps:
     - uses: actions/checkout@v3
+    - uses: oven-sh/setup-bun@v2
+    - run: bun install --frozen-lockfile
     - name: Snyk
       uses: snyk/actions@0.4.0
       env:
         SNYK_TOKEN: ${{ secrets.SNYK_AUTH_TOKEN }}
       with:
         command: monitor
-
