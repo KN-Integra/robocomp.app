@@ -3,6 +3,8 @@ public/robots.txt
 public/_robots.txt
 .DS_Store
 */**/.DS_Store
+**/.idea
+**/.vscode
 
 # Logs
 logs
