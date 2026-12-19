@@ -1,3 +1,4 @@
 [submodule "content"]
 	path = content
 	url = https://github.com/kn-integra/robocomp.content
+	branch = main
