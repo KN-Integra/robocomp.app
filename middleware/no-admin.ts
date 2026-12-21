@@ -1,3 +1,4 @@
+import { getSafeRedirectPath } from '@/helpers/authErrors'
 import { useUserStore } from '~/store/user.store'
 
 export default defineNuxtRouteMiddleware(async (to) => {
@@ -8,10 +9,10 @@ export default defineNuxtRouteMiddleware(async (to) => {
       await userStore.me()
 
       return {
-        path: (to.query.redirect as string | undefined) || '/xillith'
+        path: getSafeRedirectPath(to.query.redirect, '/xillith')
       }
     } catch {
-      userStore.logout()
+      userStore.clearSession()
     }
   }
 })

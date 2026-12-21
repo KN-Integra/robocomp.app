@@ -21,7 +21,7 @@ export async function authRouteMiddleware(to: RouteLocationNormalized): Promise<
   try {
     await userStore.me()
   } catch {
-    userStore.logout()
+    userStore.clearSession()
 
     return {
       path: '/xillith/login',

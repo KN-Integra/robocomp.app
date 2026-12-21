@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { FwbSidebar, FwbSidebarItem, FwbSidebarLogo } from 'flowbite-vue'
 
+import { mapAuthError } from '@/helpers/authErrors'
 import { useUserStore } from '~/store/user.store'
 
 const userStore = useUserStore()
@@ -9,8 +10,12 @@ const userStore = useUserStore()
 async function logout() {
   try {
     await userStore.logout()
-  } catch (e) {
-    alert((e as Error).message)
+  } catch (err) {
+    const mappedError = mapAuthError(err)
+
+    console.error('[XILLITH Logout Error]', err)
+    await navigateTo('/xillith/login')
+    alert(`${mappedError.title}\n${mappedError.description}`)
   }
 }
 </script>
