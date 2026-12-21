@@ -319,6 +319,7 @@ export default defineNuxtConfig({
     REGISTRATION_MAIL: process.env.REGISTRATION_MAIL,
     public: {
       INTEGRA_API_URL: process.env.INTEGRA_API_URL,
+      SITE_URL: process.env.SITE_URL || "https://www.robocomp.info",
       APP_TITLE: process.env.APP_TITLE,
       GALLERY_IMG_SIZE_PX: Number(process.env.GALLERY_IMG_SIZE_PX || 0),
       EVENT_DATE: process.env.EVENT_DATE || 0,

@@ -6,7 +6,6 @@ import { DEFAULT_DISPLAY_PREFERENCES, buildDisplayCss } from '@/helpers/displayP
 import { normalizeLocale } from '@/helpers/i18n'
 import { DEFAULT_PALETTE, buildPaletteCss } from '@/helpers/palette'
 import { UI_TRANSLATIONS } from '@/settings/i18n'
-import { useUserStore } from '~/store/user.store'
 
 import type { DisplayPreferences } from '@/helpers/displayPreferences'
 import type { SitePalette } from '@/helpers/palette'
@@ -16,7 +15,6 @@ const { $pwa } = useNuxtApp()
 
 const $route = useRoute()
 
-const userStore = useUserStore()
 const displayPreferences = useState<DisplayPreferences>('robocomp-display', () => DEFAULT_DISPLAY_PREFERENCES)
 const palette = useState<SitePalette>('robocomp-palette', () => DEFAULT_PALETTE)
 const { locale, setLocale, syncClientLocale, t } = useLocale()
@@ -55,12 +53,14 @@ useHead(() => {
         content: siteDescription
       }
     ],
-    link: [
-      {
-        rel: 'canonical',
-        href: 'https://www.robocomp.info' + $route.path
-      }
-    ],
+    link: $route.path.startsWith('/xillith')
+      ? []
+      : [
+          {
+            rel: 'canonical',
+            href: (runtimeConfig.public.SITE_URL || 'https://www.robocomp.info').replace(/\/+$/, '') + $route.path
+          }
+        ],
     style: [
       {
         id: 'robocomp-palette',
@@ -113,8 +113,6 @@ onMounted(async () => {
 })
 
 onBeforeMount(() => {
-  userStore.INTEGRA_API_URL = runtimeConfig.public.INTEGRA_API_URL
-
   initFlowbite()
 })
 </script>

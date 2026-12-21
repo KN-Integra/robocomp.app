@@ -1,14 +1,15 @@
 <script setup lang="ts">
+import { getSafeRedirectPath, mapAuthError } from '@/helpers/authErrors'
 import { useUserStore } from '~/store/user.store'
 
-definePageMeta({
-  middleware: ['no-auth']
-})
+import type { UserAuthError } from '@/helpers/authErrors'
 
 const userStore = useUserStore()
 const $route = useRoute()
 
 const showPassword = ref(false)
+const isLoading = ref(false)
+const authError = ref<UserAuthError | null>(null)
 
 /** Toggle password visibility */
 function togglePasswordVisibility() {
@@ -18,16 +19,33 @@ function togglePasswordVisibility() {
 const password = ref('')
 const email = ref('')
 
+watch([email, password], () => {
+  if (authError.value) {
+    authError.value = null
+  }
+})
+
 /** Login user */
 async function login() {
+  if (isLoading.value) {
+    return
+  }
+
+  authError.value = null
+  isLoading.value = true
+
   try {
-    await userStore.login(email.value, password.value)
+    await userStore.login(email.value.trim(), password.value)
 
-    alert('Zalogowano pomyślnie')
+    await navigateTo(getSafeRedirectPath($route.query.redirect, '/xillith'))
+  } catch (err) {
+    authError.value = mapAuthError(err)
 
-    navigateTo(($route.query.redirect as string | undefined) || '/xillith')
-  } catch (e) {
-    alert(JSON.stringify(e))
+    if (import.meta.dev) {
+      console.error('[XILLITH Login Error]', err)
+    }
+  } finally {
+    isLoading.value = false
   }
 }
 </script>
@@ -43,6 +61,16 @@ async function login() {
         Zaloguj się do systemu XILLITH
       </h1>
 
+      <div
+        v-if="authError"
+        role="alert"
+        aria-live="assertive"
+        class="p-4 text-sm text-red-800 border border-red-300 rounded-lg bg-red-50 dark:bg-neutral-900 dark:text-red-400 dark:border-red-800"
+      >
+        <p class="font-semibold">{{ authError.title }}</p>
+        <p class="mt-1">{{ authError.description }}</p>
+      </div>
+
       <form class="space-y-4 md:space-y-6" @submit.prevent="login()">
         <div>
           <label for="email" class="block mb-2 text-sm font-medium text-neutral-900 dark:text-white">
@@ -53,10 +81,12 @@ async function login() {
             v-model="email"
             type="email"
             name="email"
-            class="bg-neutral-50 border border-neutral-300 text-neutral-900 sm:text-sm rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 dark:bg-neutral-700 dark:border-neutral-600 dark:placeholder-neutral-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+            class="bg-neutral-50 border border-neutral-300 text-neutral-900 sm:text-sm rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 disabled:opacity-60 dark:bg-neutral-700 dark:border-neutral-600 dark:placeholder-neutral-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
             placeholder="name@company.com"
-            required="true"
+            required
             autocomplete="email"
+            :disabled="isLoading"
+            :aria-invalid="Boolean(authError)"
           />
         </div>
 
@@ -68,43 +98,33 @@ async function login() {
             :type="showPassword ? 'text' : 'password'"
             name="password"
             :placeholder="showPassword ? 'Wpisz hasło' : '••••••••'"
-            class="bg-neutral-50 border border-neutral-300 text-neutral-900 sm:text-sm rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 dark:bg-neutral-700 dark:border-neutral-600 dark:placeholder-neutral-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-            required="true"
+            class="bg-neutral-50 border border-neutral-300 text-neutral-900 sm:text-sm rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 pr-11 disabled:opacity-60 dark:bg-neutral-700 dark:border-neutral-600 dark:placeholder-neutral-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+            required
             autocomplete="current-password"
+            :disabled="isLoading"
+            :aria-invalid="Boolean(authError)"
           />
 
-          <lazy-client-only>
-            <fa-icon
-              class="w-6 h-6 absolute right-3 top-9 cursor-pointer"
-              :icon="showPassword ? 'far fa-eye-slash' : 'far fa-eye'"
-              @click="togglePasswordVisibility()"
-            />
-          </lazy-client-only>
+          <button
+            type="button"
+            class="absolute right-3 top-9 text-neutral-600 dark:text-neutral-300 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded"
+            :aria-label="showPassword ? 'Ukryj hasło' : 'Pokaż hasło'"
+            :aria-pressed="showPassword"
+            :disabled="isLoading"
+            @click="togglePasswordVisibility()"
+          >
+            <lazy-client-only>
+              <fa-icon class="w-6 h-6" :icon="showPassword ? 'far fa-eye-slash' : 'far fa-eye'" />
+            </lazy-client-only>
+          </button>
         </div>
-        <!-- <div class="flex items-center justify-between"> -->
-        <!-- <div class="flex items-start">
-                <div class="flex items-center h-5">
-                  <input
-                    id="remember"
-                    aria-describedby="remember"
-                    type="checkbox"
-                    class="w-4 h-4 border border-neutral-300 rounded bg-neutral-50 focus:ring-3 focus:ring-blue-300 dark:bg-neutral-700 dark:border-neutral-600 dark:focus:ring-blue-600 dark:ring-offset-neutral-800"
-                    required=""
-                  />
-                </div>
-                <div class="ml-3 text-sm">
-                  <label for="remember" class="text-neutral-500 dark:text-neutral-300">Zapamiętaj mnie</label>
-                </div>
-              </div> -->
-        <!-- <a href="#" class="text-sm font-medium text-blue-600 hover:underline dark:text-blue-500"
-                >Forgot password?</a
-              > -->
-        <!-- </div> -->
+
         <button
           type="submit"
-          class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800 shadow-md"
+          :disabled="isLoading"
+          class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:opacity-60 disabled:cursor-not-allowed dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800 shadow-md"
         >
-          Zaloguj się
+          {{ isLoading ? 'Logowanie…' : 'Zaloguj się' }}
         </button>
       </form>
     </div>

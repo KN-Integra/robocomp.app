@@ -1,47 +1,73 @@
 import { defineStore } from 'pinia'
 
+import { normalizeApiBaseUrl } from '@/helpers/authErrors'
+
 import type { LoginResponseBody } from '~/types/auth/Login'
+
+const BASE_RESOURCE = '/robocomp'
+
+function getIntegraApiUrl(): string {
+  const runtimeConfig = useRuntimeConfig()
+  const apiUrl = normalizeApiBaseUrl(runtimeConfig?.public?.INTEGRA_API_URL)
+
+  if (!apiUrl) {
+    throw new Error('MISSING_INTEGRA_API_URL')
+  }
+
+  return apiUrl
+}
 
 export const useUserStore = defineStore({
   id: 'user-store',
-  persist: true,
+  persist: {
+    pick: ['accessToken', 'tokenType']
+  },
   state: () => {
     return {
       accessToken: '',
-      tokenType: '',
-      baseResource: '/robocomp',
-      INTEGRA_API_URL: ''
+      tokenType: ''
     }
   },
   actions: {
-    async logout() {
-      const { data, error } = await useFetch<{ message: string }>(`${this.INTEGRA_API_URL}/auth/logout`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `${this.tokenType} ${this.accessToken}`
-        }
-      })
-
+    clearSession() {
       this.accessToken = ''
       this.tokenType = ''
+    },
+    async logout() {
+      const hasCredentials = Boolean(this.tokenType && this.accessToken)
+      const authHeader = `${this.tokenType} ${this.accessToken}`
 
-      if (error.value) {
-        if (error.value?.statusCode === 401) {
-          return navigateTo('/xillith/login')
+      this.clearSession()
+
+      if (hasCredentials) {
+        const apiUrl = getIntegraApiUrl()
+
+        try {
+          await $fetch<{ message: string }>(`${apiUrl}/auth/logout`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': authHeader
+            }
+          })
+        } catch (err: unknown) {
+          const status =
+            (err as { statusCode?: number; response?: { status?: number } })?.statusCode ??
+            (err as { response?: { status?: number } })?.response?.status
+
+          if (status !== 401) {
+            throw err
+          }
         }
-
-        throw error
       }
-
-      if (!data.value) throw new Error('No value')
 
       return navigateTo('/xillith/login')
     },
     async login(email: string, password: string) {
-      const { data, error } = await useFetch<LoginResponseBody>(`${this.INTEGRA_API_URL}/auth/login`, {
+      const apiUrl = getIntegraApiUrl()
+      const data = await $fetch<LoginResponseBody>(`${apiUrl}/auth/login`, {
         params: {
-          resource: this.baseResource,
+          resource: BASE_RESOURCE,
           method: 'GET'
         },
         method: 'POST',
@@ -54,17 +80,18 @@ export const useUserStore = defineStore({
         }
       })
 
-      if (error.value) throw error
+      if (!data?.accessToken || !data?.tokenType) {
+        throw new Error('Invalid authentication response')
+      }
 
-      if (!data.value) throw new Error('No value')
-
-      this.accessToken = data.value.accessToken
-      this.tokenType = data.value.tokenType
+      this.accessToken = data.accessToken
+      this.tokenType = data.tokenType
     },
     async me() {
-      const { data, error } = await useFetch(`${this.INTEGRA_API_URL}/auth/me`, {
+      const apiUrl = getIntegraApiUrl()
+      const data = await $fetch(`${apiUrl}/auth/me`, {
         params: {
-          resource: this.baseResource,
+          resource: BASE_RESOURCE,
           method: 'GET'
         },
         headers: {
@@ -72,11 +99,11 @@ export const useUserStore = defineStore({
         }
       })
 
-      if (error.value) throw error
+      if (!data) {
+        throw new Error('No value')
+      }
 
-      if (!data.value) throw new Error('No value')
-
-      return data.value
+      return data
     }
   }
 })
